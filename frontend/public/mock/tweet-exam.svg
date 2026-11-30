@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14532d"/>
+      <stop offset="1" stop-color="#052e16"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#g)"/>
+  <text x="20" y="40" font-family="monospace" font-size="16" fill="#4ade80">$ ./exam05</text>
+  <text x="20" y="64" font-family="monospace" font-size="16" fill="#86efac">Level 5 ... OK</text>
+  <text x="20" y="88" font-family="monospace" font-size="16" fill="#86efac">Grade: 100/100</text>
+  <circle cx="240" cy="125" r="34" fill="#22c55e"/>
+  <path d="M222 125 L236 140 L260 112" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
