@@ -25,6 +25,7 @@ function LikeButton({initialLiked, initialLikes}: LikeButtonProps)
 	function handleClick()
 	{
 		setLiked(prev => !prev);
+		console.log("Clicked");
 	}
 
 	return (
