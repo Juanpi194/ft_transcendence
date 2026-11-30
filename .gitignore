@@ -9,3 +9,5 @@ __pycache__/
 
 # Otras cosas
 .vscode
+# Bocetos del brainstorming (Claude Code)
+.superpowers/
