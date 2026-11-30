@@ -75,7 +75,10 @@ export function ForYouMap() {
           if (!rect) return null
           const expanded = tweet.id === expandedId
           // De gris azulado a azul según su racha. El color va en línea porque
-          // depende de cada tweet.
+          // depende de cada tweet. Se pone con backgroundColor y no con el atajo
+          // `background`: el atajo reinicia background-clip a border-box, y
+          // el color se pintaría también bajo el borde transparente del CSS
+          // (que es lo que deja el hueco entre rectángulos).
           const percent = Math.round((heat.get(tweet.id) ?? 0) * 100)
 
           // Este <div> es siempre el mismo elemento, esté el rectángulo
@@ -91,7 +94,7 @@ export function ForYouMap() {
                 top: rect.y,
                 width: rect.width,
                 height: rect.height,
-                background: `color-mix(in srgb, var(--color-heat-hot) ${percent}%, var(--color-heat-cold))`,
+                backgroundColor: `color-mix(in srgb, var(--color-heat-hot) ${percent}%, var(--color-heat-cold))`,
               }}
             >
               {expanded ? (

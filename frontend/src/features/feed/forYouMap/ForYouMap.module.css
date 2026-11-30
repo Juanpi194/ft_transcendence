@@ -21,8 +21,10 @@
 }
 
 /* El envoltorio de cada rectángulo. El color de fondo se pone en línea (cada
-   tweet tiene el suyo). El borde transparente, con background-clip, deja 2px
-   de hueco entre rectángulos vecinos sin depender del color de la página.
+   tweet tiene el suyo) con background-color, nunca con el atajo `background`,
+   que reiniciaría background-clip. Con background-clip: padding-box el color
+   no se pinta bajo el borde transparente de 1px, y eso deja 2px de hueco
+   entre rectángulos vecinos sin depender del color de la página.
    La transición anima el cambio de sitio y de tamaño al expandir o cerrar; la
    regla de «reducir movimiento» de index.css la anula. */
 .tile {
