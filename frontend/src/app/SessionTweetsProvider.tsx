@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react"
-import { createSessionTweet } from "../features/tweets/composer"
+import { createSessionTweet } from "../features/tweets/composerRules"
 import { getCurrentUser } from "../mocks"
 import type { Tweet } from "../types"
 import { SessionTweetsContext } from "./sessionTweetsContext"

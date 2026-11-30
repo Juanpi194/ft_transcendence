@@ -5,7 +5,7 @@ import { Avatar } from "../../components/Avatar"
 import { Button } from "../../components/Button"
 import { getCurrentUser } from "../../mocks"
 import type { Tweet } from "../../types"
-import { canPublish, MAX_TWEET_LENGTH, tweetLength } from "./composer"
+import { canPublish, MAX_TWEET_LENGTH, tweetLength } from "./composerRules"
 import styles from "./Composer.module.css"
 
 type ComposerProps = {

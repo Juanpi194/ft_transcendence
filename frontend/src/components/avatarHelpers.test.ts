@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { initialOf, avatarHue } from "./avatar"
+import { initialOf, avatarHue } from "./avatarHelpers"
 
 describe("avatar", () => {
   it("primera letra del nombre en mayúscula", () => expect(initialOf("juan pablo", "juanpi")).toBe("J"))

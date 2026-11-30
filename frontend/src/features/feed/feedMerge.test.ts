@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { getCurrentUser, getFollowingFeed } from "../../mocks"
 import type { Tweet } from "../../types"
-import { createSessionTweet } from "../tweets/composer"
+import { createSessionTweet } from "../tweets/composerRules"
 import { mergeSessionTweets } from "./feedMerge"
 
 const NOW = Date.parse("2026-11-30T12:00:00.000Z")

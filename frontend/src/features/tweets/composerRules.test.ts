@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { getCurrentUser } from "../../mocks"
-import { canPublish, createSessionTweet, tweetLength } from "./composer"
+import { canPublish, createSessionTweet, tweetLength } from "./composerRules"
 
 // "Ahora" fijo: así el test no depende del reloj real.
 const NOW = Date.parse("2026-11-30T12:00:00.000Z")

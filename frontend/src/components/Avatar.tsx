@@ -1,5 +1,5 @@
 import type { User } from "../types"
-import { avatarHue, initialOf } from "./avatar"
+import { avatarHue, initialOf } from "./avatarHelpers"
 import styles from "./Avatar.module.css"
 
 type AvatarProps = {
