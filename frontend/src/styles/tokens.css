@@ -1,0 +1,53 @@
+/* Variables de diseño (tema claro). Los componentes usan siempre estas
+   variables en sus CSS Modules en vez de escribir colores o medidas sueltas,
+   así un cambio de estilo se hace en un solo sitio. */
+:root {
+  /* Colores */
+  --color-bg: #ffffff;
+  --color-surface: #f7f9f9;
+  --color-surface-hover: #eff3f4;
+  --color-border: #cfd9de;
+  --color-text: #0f1419;
+  --color-text-muted: #536471;
+  --color-accent: #1d9bf0;
+  --color-accent-contrast: #ffffff;
+  --color-like: #f91880;
+  --color-retweet: #00ba7c;
+
+  /* Extremos de la escala del mapa de calor: gris azulado (tranquilo) a
+     azul vivo (en racha). Los tonos intermedios se calculan entre ambos. */
+  --color-heat-cold: #56657a;
+  --color-heat-hot: #1d9bf0;
+
+  /* Espacios */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Bordes redondeados */
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-full: 9999px;
+
+  /* Tamaños de letra */
+  --font-size-sm: 13px;
+  --font-size-md: 15px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+
+  /* Capas (z-index) */
+  --z-sidebar: 10;
+  --z-modal: 100;
+
+  /* Anchos del layout */
+  --sidebar-collapsed: 72px;
+  --sidebar-expanded: 240px;
+  --right-column: 320px;
+  --center-max: 760px;
+
+  /* Sombra de elementos flotantes (modales, menús) */
+  --shadow-overlay: 0 8px 24px rgba(15, 20, 25, 0.2);
+}

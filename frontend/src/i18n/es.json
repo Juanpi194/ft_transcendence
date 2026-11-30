@@ -1,0 +1,61 @@
+{
+  "nav": { "mainMenu": "Menú principal", "home": "Inicio", "search": "Buscar", "chat": "Chat", "canvas": "Lienzo", "profile": "Perfil", "settings": "Ajustes", "compose": "Publicar un tweet", "myProfile": "Tu perfil" },
+  "search": { "placeholder": "Buscar", "label": "Buscar en 42", "youSearched": "Has buscado «{{q}}»" },
+  "comingSoon": { "title": "Próximamente", "body": "{{section}} todavía no está lista. ¡Estamos en ello!" },
+  "notFound": { "title": "Esta página no existe", "backHome": "Volver a Inicio" },
+  "common": { "back": "Volver", "close": "Cerrar" },
+  "time": { "now": "ahora" },
+  "home": { "forYou": "Para ti", "following": "Siguiendo", "period": "últimas 24 h" },
+  "composer": {
+    "placeholder": "¿Qué está pasando?",
+    "replyPlaceholder": "Escribe tu respuesta",
+    "publish": "Publicar",
+    "reply": "Responder",
+    "addImage": "Añadir imagen (próximamente)",
+    "remaining_one": "Te queda {{count}} carácter",
+    "remaining_other": "Te quedan {{count}} caracteres"
+  },
+  "tweet": {
+    "title": "Tweet",
+    "retweetedBy": "{{name}} lo retuiteó",
+    "replies_one": "{{count}} respuesta",
+    "replies_other": "{{count}} respuestas",
+    "viewReplies_one": "Ver la respuesta →",
+    "viewReplies_other": "Ver las {{count}} respuestas →",
+    "like": "Me gusta",
+    "unlike": "Quitar me gusta",
+    "retweet": "Retuitear",
+    "undoRetweet": "Deshacer retweet",
+    "reply": "Responder",
+    "notFound": "Este tweet no existe",
+    "noReplies": "Todavía no hay respuestas"
+  },
+  "map": {
+    "legendCold": "Tranquilo",
+    "legendHot": "En racha (muchas interacciones en la última hora)",
+    "interactions_one": "{{count}} interacción",
+    "interactions_other": "{{count}} interacciones",
+    "tileLabel": "@{{username}}: {{text}} · {{interactions}}",
+    "empty": "Nadie ha tuiteado en las últimas 24 horas. ¡Sé el primero!"
+  },
+  "following": { "empty": "Todavía no hay tweets de la gente a la que sigues." },
+  "profile": {
+    "tweetCount_one": "{{count}} tweet",
+    "tweetCount_other": "{{count}} tweets",
+    "follow": "Seguir",
+    "following": "Siguiendo",
+    "message": "Mensaje",
+    "editProfile": "Editar perfil",
+    "joined": "Se unió en {{date}}",
+    "followingLabel": "siguiendo",
+    "followersLabel_one": "seguidor",
+    "followersLabel_other": "seguidores",
+    "tabTweets": "Tweets",
+    "tabLikes": "Me gusta",
+    "notFound": "Este usuario no existe",
+    "noTweets": "Todavía no ha tuiteado.",
+    "noLikes": "Todavía no le ha dado me gusta a nada."
+  },
+  "whoToFollow": { "title": "A quién seguir" },
+  "canvasBox": { "title": "Lienzo en vivo", "soon": "Próximamente" }
+}
