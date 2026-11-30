@@ -1,15 +1,8 @@
-import { useParams, useSearchParams } from "react-router"
+import { useSearchParams } from "react-router"
 import { useTranslation } from "react-i18next"
-import { EmptyState } from "../components/EmptyState"
 import { ComingSoonPage } from "./ComingSoonPage"
 
-// Marcadores provisionales: cada uno se sustituye por la página de verdad en
-// la tarea 11 (Tweet y Buscar), así que son lo mínimo.
-
-export function TweetPlaceholder() {
-  const { id } = useParams()
-  return <EmptyState><h1>{id}</h1></EmptyState>
-}
+// Marcador provisional: se sustituirá por la página de Buscar de verdad.
 
 export function SearchPlaceholder() {
   const { t } = useTranslation()
