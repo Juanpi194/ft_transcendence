@@ -67,7 +67,7 @@ frontend/
 
 ---
 
-### Tarea 1: Base del proyecto (dependencias, Vitest, tokens, i18n)
+### Task 1: Base del proyecto (dependencias, Vitest, tokens, i18n)
 
 **Files:**
 - Modify: `frontend/package.json`, `frontend/src/index.css`, `frontend/src/main.tsx`
@@ -195,7 +195,7 @@ git commit -m "chore(frontend): add i18n, vitest, design tokens and clean Vite t
 
 ---
 
-### Tarea 2: Tipos y utilidades compartidas (fechas y contadores)
+### Task 2: Tipos y utilidades compartidas (fechas y contadores)
 
 **Files:**
 - Create: `frontend/src/types.ts`, `frontend/src/lib/time.ts`, `frontend/src/lib/time.test.ts`, `frontend/src/lib/counts.ts`, `frontend/src/lib/counts.test.ts`
@@ -298,7 +298,7 @@ git commit -m "feat(frontend): add shared types and date/count helpers"
 
 ---
 
-### Tarea 3: Datos falsos y consultas
+### Task 3: Datos falsos y consultas
 
 **Files:**
 - Create: `frontend/src/mocks/queries.ts`, `frontend/src/mocks/queries.test.ts`, `frontend/src/mocks/data.ts`, `frontend/src/mocks/index.ts`, `frontend/src/mocks/data.test.ts`, `frontend/public/mock/*.svg`
@@ -451,7 +451,7 @@ git commit -m "feat(frontend): add mock users, tweets and query functions"
 
 ---
 
-### Tarea 4: Cálculo del mapa de «Para ti» (lógica pura)
+### Task 4: Cálculo del mapa de «Para ti» (lógica pura)
 
 **Files:**
 - Create: `frontend/src/features/feed/forYouMap/layout.ts`, `frontend/src/features/feed/forYouMap/layout.test.ts`
@@ -543,7 +543,7 @@ git commit -m "feat(frontend): add treemap layout logic for the For You map"
 
 ---
 
-### Tarea 5: Componentes básicos
+### Task 5: Componentes básicos
 
 **Files:**
 - Create en `frontend/src/components/`: `avatar.ts`, `avatar.test.ts`, `Avatar.tsx`, `Button.tsx`, `Tabs.tsx`, `Modal.tsx`, `ComingSoon.tsx`, `EmptyState.tsx` y un `.module.css` para cada componente.
@@ -606,7 +606,7 @@ git commit -m "feat(frontend): add base UI components (Avatar, Button, Tabs, Mod
 
 ---
 
-### Tarea 6: Esqueleto de la app (rutas, layout, menú y columna derecha)
+### Task 6: Esqueleto de la app (rutas, layout, menú y columna derecha)
 
 **Files:**
 - Create: `frontend/src/app/router.tsx`, `Layout.tsx`, `Layout.module.css`, `NotFoundPage.tsx`, `ComingSoonPage.tsx`, `sessionTweetsContext.ts`, `SessionTweetsProvider.tsx`; `frontend/src/layout/Sidebar.tsx`, `Sidebar.module.css`, `RightColumn.tsx`, `RightColumn.module.css`
@@ -673,7 +673,7 @@ git commit -m "feat(frontend): add app shell with router, sidebar and right colu
 
 ---
 
-### Tarea 7: Componente de tweet
+### Task 7: Componente de tweet
 
 **Files:**
 - Create: `frontend/src/features/tweets/TweetCard.tsx`, `TweetCard.module.css`, `TweetActions.tsx`, `TweetActions.module.css`
@@ -718,7 +718,7 @@ git commit -m "feat(frontend): add TweetCard with like, retweet and reply action
 
 ---
 
-### Tarea 8: Compositor, tweets de la sesión e Inicio → «Siguiendo»
+### Task 8: Compositor, tweets de la sesión e Inicio → «Siguiendo»
 
 **Files:**
 - Create: `frontend/src/features/tweets/composer.ts`, `composer.test.ts`, `Composer.tsx`, `Composer.module.css`; `frontend/src/features/feed/feedMerge.ts`, `feedMerge.test.ts`, `HomePage.tsx`, `HomePage.module.css`, `FollowingList.tsx`
@@ -820,7 +820,7 @@ git commit -m "feat(frontend): add composer, session tweets and Following tab"
 
 ---
 
-### Tarea 9: Inicio → «Para ti» (el mapa)
+### Task 9: Inicio → «Para ti» (el mapa)
 
 **Files:**
 - Create: `frontend/src/features/feed/forYouMap/ForYouMap.tsx`, `ForYouMap.module.css`
@@ -867,7 +867,7 @@ git commit -m "feat(frontend): add For You treemap with expandable tweets"
 
 ---
 
-### Tarea 10: Perfil
+### Task 10: Perfil
 
 **Files:**
 - Create: `frontend/src/features/profile/ProfilePage.tsx`, `ProfileHeader.tsx`, `ProfilePage.module.css`, `ProfileHeader.module.css`
@@ -920,7 +920,7 @@ git commit -m "feat(frontend): add profile page with banner, follow and tabs"
 
 ---
 
-### Tarea 11: Página de un tweet y comprobación final
+### Task 11: Página de un tweet y comprobación final
 
 **Files:**
 - Create: `frontend/src/features/tweets/TweetPage.tsx`, `TweetPage.module.css`
