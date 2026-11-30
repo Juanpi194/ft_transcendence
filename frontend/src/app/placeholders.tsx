@@ -1,6 +1,8 @@
 import { useParams, useSearchParams } from "react-router"
 import { useTranslation } from "react-i18next"
 import { EmptyState } from "../components/EmptyState"
+import { TweetCard } from "../features/tweets/TweetCard"
+import { getFollowingFeed } from "../mocks"
 import { ComingSoonPage } from "./ComingSoonPage"
 
 // Marcadores provisionales: cada uno se sustituye por la página de verdad en
@@ -8,7 +10,19 @@ import { ComingSoonPage } from "./ComingSoonPage"
 
 export function HomePlaceholder() {
   const { t } = useTranslation()
-  return <EmptyState><h1>{t("nav.home")}</h1></EmptyState>
+  return (
+    <>
+      <EmptyState><h1>{t("nav.home")}</h1></EmptyState>
+      {/* Mientras no exista la lista Siguiendo, así se ve el TweetCard */}
+      {getFollowingFeed().map((item) => (
+        <TweetCard
+          key={`${item.kind}-${item.tweet.id}-${item.at}`}
+          tweet={item.tweet}
+          retweetedBy={item.kind === "retweet" ? item.by : undefined}
+        />
+      ))}
+    </>
+  )
 }
 
 export function ProfilePlaceholder() {

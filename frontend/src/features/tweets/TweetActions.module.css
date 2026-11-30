@@ -1,0 +1,42 @@
+.actions {
+  display: flex;
+  gap: var(--space-5);
+  margin-top: var(--space-2);
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  /* Un poco de relleno para que el botón se pueda pulsar con comodidad; el
+     margen negativo lo compensa y el primer icono sigue alineado con el texto */
+  padding: var(--space-1) var(--space-2);
+  margin-left: calc(var(--space-2) * -1);
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-surface-hover);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Cada botón toma su color al pasar el ratón y cuando está activado */
+.retweet:hover,
+.retweet[aria-pressed="true"] {
+  color: var(--color-retweet);
+}
+
+.like:hover,
+.like[aria-pressed="true"] {
+  color: var(--color-like);
+}

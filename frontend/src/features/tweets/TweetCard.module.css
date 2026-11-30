@@ -1,0 +1,76 @@
+.card {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  /* Toda la tarjeta se puede pulsar para abrir el tweet */
+  cursor: pointer;
+}
+
+.card:hover {
+  background: var(--color-surface);
+}
+
+/* min-width: 0 deja que el texto largo o la imagen se ajusten a la columna en
+   vez de ensancharla (sin esto, un flex hijo nunca baja de su contenido) */
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.retweetedBy {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-size: var(--font-size-md);
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.muted,
+.username {
+  color: var(--color-text-muted);
+}
+
+.username {
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.username:hover {
+  text-decoration: underline;
+}
+
+.username:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.text {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-md);
+  line-height: 1.35;
+  /* Respeta los saltos de línea del tweet y parte las palabras larguísimas */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  margin-top: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  /* Si la imagen es más alta que el máximo, se recorta en vez de deformarse */
+  object-fit: cover;
+}
