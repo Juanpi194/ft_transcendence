@@ -4,12 +4,7 @@ import { EmptyState } from "../components/EmptyState"
 import { ComingSoonPage } from "./ComingSoonPage"
 
 // Marcadores provisionales: cada uno se sustituye por la página de verdad en
-// las tareas 10 y 11 (Tweet, Perfil y Buscar), así que son lo mínimo.
-
-export function ProfilePlaceholder() {
-  const { username } = useParams()
-  return <EmptyState><h1>@{username}</h1></EmptyState>
-}
+// la tarea 11 (Tweet y Buscar), así que son lo mínimo.
 
 export function TweetPlaceholder() {
   const { id } = useParams()

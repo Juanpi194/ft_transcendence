@@ -1,9 +1,10 @@
 import { createBrowserRouter } from "react-router"
 import { HomePage } from "../features/feed/HomePage"
+import { ProfileRoute } from "../features/profile/ProfilePage"
 import { ComingSoonPage } from "./ComingSoonPage"
 import { Layout } from "./Layout"
 import { NotFoundPage } from "./NotFoundPage"
-import { ProfilePlaceholder, SearchPlaceholder, TweetPlaceholder } from "./placeholders"
+import { SearchPlaceholder, TweetPlaceholder } from "./placeholders"
 
 // Todas las rutas son hijas de Layout: el menú y la columna derecha se quedan
 // y solo cambia lo que hay en el centro.
@@ -13,7 +14,7 @@ export const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: "u/:username", element: <ProfilePlaceholder /> },
+      { path: "u/:username", element: <ProfileRoute /> },
       { path: "tweet/:id", element: <TweetPlaceholder /> },
       { path: "buscar", element: <SearchPlaceholder /> },
       { path: "chat", element: <ComingSoonPage sectionKey="nav.chat" /> },

@@ -1,0 +1,95 @@
+.header {
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Portada de 3:1 a todo el ancho. Con aspect-ratio el alto se reserva antes de
+   que cargue la imagen, y object-fit la recorta sin deformarla. */
+.banner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+  background: var(--color-surface-hover);
+}
+
+/* Sin imagen de portada */
+.noBanner {
+  background: linear-gradient(135deg, var(--color-accent), var(--color-surface-hover));
+}
+
+.body {
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+/* Avatar a la izquierda y botones a la derecha, alineados por abajo. Si no
+   caben (ventana estrecha), los botones bajan a otra línea. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* El aro del color del fondo separa el avatar de la portada. El margen
+   negativo sube el avatar sobre la portada: 60px es la mitad del avatar xl
+   (120px, ver Avatar.module.css) y --space-1 es el grosor del aro. */
+.avatar {
+  display: flex;
+  border: var(--space-1) solid var(--color-bg);
+  border-radius: var(--radius-full);
+  margin-top: calc(-60px - var(--space-1));
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+  padding-bottom: var(--space-3);
+}
+
+/* La forma de botón con borde y su color los pone Button.module.css; aquí
+   solo se quita el subrayado del enlace. */
+.messageLink {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* La fuente de los emojis es más alta que la del texto y haría el enlace 1px
+   más alto que el botón de al lado; con line-height: 1 mide lo mismo. */
+.emoji {
+  line-height: 1;
+}
+
+.name {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.username {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+}
+
+.bio {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-md);
+  /* Una palabra muy larga no debe ensanchar la columna */
+  overflow-wrap: anywhere;
+}
+
+.meta,
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+}
+
+.counts strong {
+  color: var(--color-text);
+}
