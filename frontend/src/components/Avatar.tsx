@@ -17,11 +17,13 @@ export function Avatar({ user, size = "md" }: AvatarProps) {
   }
 
   // Sin foto: círculo de color con la inicial. El color sale del username
-  // (cada usuario el suyo), por eso va en línea y no en el CSS.
+  // (cada usuario el suyo), por eso va en línea y no en el CSS. Con luminosidad
+  // 35% la letra blanca se lee con un contraste de al menos 3,6:1 en cualquier
+  // tono (con 45% bajaba a 2,3:1 en los amarillos y verdes).
   return (
     <span
       className={`${classes} ${styles.initial}`}
-      style={{ background: `hsl(${avatarHue(user.username)} 55% 45%)` }}
+      style={{ background: `hsl(${avatarHue(user.username)} 55% 35%)` }}
       aria-hidden="true"
     >
       {initialOf(user.displayName, user.username)}

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from "react"
+import { useEffect, useId, useRef, type MouseEvent, type PointerEvent, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Button } from "./Button"
 import styles from "./Modal.module.css"
@@ -16,6 +16,9 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
   const { t } = useTranslation()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  // Si el último pulsar-y-soltar empezó sobre el fondo. Es una ref y no un
+  // estado porque no hay que volver a pintar nada al cambiarla.
+  const pressStartedOnBackdrop = useRef(false)
 
   // `open` es un estado de React, pero abrir y cerrar un <dialog> se hace
   // llamando a sus métodos: este efecto mantiene los dos sincronizados.
@@ -37,8 +40,17 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
   // El fondo oscuro (::backdrop) no es un elemento aparte: un clic sobre él
   // llega al propio <dialog>. Un clic dentro del contenido tiene como destino
   // un elemento hijo, por eso se compara el destino con el <dialog>.
+  // Aquí se anota dónde empezó el pulsado, para el clic de abajo.
+  function handlePointerDown(event: PointerEvent<HTMLDialogElement>) {
+    pressStartedOnBackdrop.current = event.target === event.currentTarget
+  }
+
+  // Solo se cierra si el clic acabó en el fondo Y también empezó en el fondo.
+  // Si alguien selecciona texto dentro y suelta el ratón fuera, el navegador
+  // manda el clic al <dialog> (su ancestro común) y no debe cerrarse.
   function handleClick(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target === event.currentTarget) onClose()
+    if (pressStartedOnBackdrop.current && event.target === event.currentTarget) onClose()
+    pressStartedOnBackdrop.current = false
   }
 
   return (
@@ -47,6 +59,7 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
       className={styles.dialog}
       aria-labelledby={titleId}
       onClose={handleClose}
+      onPointerDown={handlePointerDown}
       onClick={handleClick}
     >
       {/* El padding va en este div y no en el <dialog>: así un clic en el
