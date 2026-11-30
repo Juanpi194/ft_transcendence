@@ -14,6 +14,9 @@
   --color-accent: #0b6fb8;
   --color-accent-contrast: #ffffff;
   --color-like: #f91880;
+  /* Rojo para avisos (por ejemplo, el contador del compositor al pasarse del
+     límite). Contraste mínimo 5,4:1 sobre blanco y sobre las superficies. */
+  --color-danger: #c4142b;
   /* Verde oscurecido para que el icono y el contador se vean sobre blanco y
      sobre --color-surface (contraste mínimo 4,7:1; con #00ba7c era 2,4:1). */
   --color-retweet: #007f55;

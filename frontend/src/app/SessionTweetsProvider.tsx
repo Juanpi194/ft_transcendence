@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from "react"
+import { createSessionTweet } from "../features/tweets/composer"
 import { getCurrentUser } from "../mocks"
 import type { Tweet } from "../types"
 import { SessionTweetsContext } from "./sessionTweetsContext"
@@ -17,19 +18,13 @@ export function SessionTweetsProvider({ children }: SessionTweetsProviderProps) 
 
   function publish(text: string, replyToId?: string): Tweet {
     publishedCount.current += 1
-    const tweet: Tweet = {
+    const tweet = createSessionTweet({
       id: `session-${publishedCount.current}`,
+      text,
       author: getCurrentUser(),
-      text: text.trim(),
-      createdAt: new Date().toISOString(),
-      likeCount: 0,
-      replyCount: 0,
-      retweetCount: 0,
-      likedByMe: false,
-      retweetedByMe: false,
+      now: Date.now(),
       replyToId,
-      interactionsLastHour: 0,
-    }
+    })
     // El más nuevo va primero. Con la forma de función (`prev`) no se pierde
     // ningún tweet aunque se publique dos veces seguidas antes de volver a pintar.
     setSessionTweets((prev) => [tweet, ...prev])

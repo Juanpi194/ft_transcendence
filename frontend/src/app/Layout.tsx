@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { Outlet } from "react-router"
 import { useTranslation } from "react-i18next"
-import { ComingSoon } from "../components/ComingSoon"
 import { Modal } from "../components/Modal"
+import { Composer } from "../features/tweets/Composer"
 import { RightColumn } from "../layout/RightColumn"
 import { Sidebar } from "../layout/Sidebar"
 import { SessionTweetsProvider } from "./SessionTweetsProvider"
@@ -27,8 +27,8 @@ export function Layout() {
       {/* Con Esc el <dialog> se cierra solo y Modal avisa con onClose, por eso
           onClose tiene que dejar siempre `open` en false. */}
       <Modal open={composeOpen} onClose={() => setComposeOpen(false)} title={t("nav.compose")}>
-        {/* El formulario para escribir el tweet llega más adelante */}
-        <ComingSoon section={t("nav.compose")} />
+        {/* Al publicar se cierra el modal; el tweet ya está en los de la sesión */}
+        <Composer autoFocus onPublished={() => setComposeOpen(false)} />
       </Modal>
     </SessionTweetsProvider>
   )

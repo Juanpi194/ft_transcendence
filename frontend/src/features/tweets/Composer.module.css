@@ -1,0 +1,67 @@
+/* Sin padding ni borde propios: en el modal ya los pone el Modal, y en Inicio
+   los pone HomePage (ahí el compositor lleva una raya debajo). */
+.composer {
+  display: flex;
+  gap: var(--space-3);
+}
+
+/* min-width: 0 deja que el textarea se ajuste a la columna en vez de ensancharla */
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.textarea {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-lg);
+  line-height: 1.35;
+  /* Solo se puede estirar hacia abajo: a lo ancho rompería la columna */
+  resize: vertical;
+}
+
+.textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+.textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* margin-left: auto empuja el contador y el botón a la derecha; la 🖼️ se queda a la izquierda */
+.submit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.counter {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  /* En pantallas estrechas el contador no se parte en varias líneas: baja el botón */
+  white-space: nowrap;
+}
+
+/* Pasado del límite: rojo, y en negrita para que no dependa solo del color */
+.over {
+  color: var(--color-danger);
+  font-weight: 700;
+}
