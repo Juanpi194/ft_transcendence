@@ -43,9 +43,17 @@ export function TweetActions({ tweet }: TweetActionsProps) {
   }
 
   // Los iconos (emojis) son decoración: el nombre del botón lo da aria-label.
+  // El nombre es siempre el mismo (solo cambia el número) y el estado
+  // activado/desactivado lo anuncia aria-pressed: si el nombre también
+  // cambiara a "Quitar me gusta", el lector diría "Quitar me gusta, pulsado".
   return (
     <div className={styles.actions}>
-      <button type="button" className={styles.button} aria-label={t("tweet.reply")} onClick={handleReply}>
+      <button
+        type="button"
+        className={styles.button}
+        aria-label={t("tweet.replyLabel", { count: tweet.replyCount })}
+        onClick={handleReply}
+      >
         <span aria-hidden="true">💬</span>
         <span>{tweet.replyCount}</span>
       </button>
@@ -53,7 +61,7 @@ export function TweetActions({ tweet }: TweetActionsProps) {
       <button
         type="button"
         className={`${styles.button} ${styles.retweet}`}
-        aria-label={retweeted ? t("tweet.undoRetweet") : t("tweet.retweet")}
+        aria-label={t("tweet.retweetLabel", { count: retweetCount })}
         aria-pressed={retweeted}
         onClick={handleRetweet}
       >
@@ -64,7 +72,7 @@ export function TweetActions({ tweet }: TweetActionsProps) {
       <button
         type="button"
         className={`${styles.button} ${styles.like}`}
-        aria-label={liked ? t("tweet.unlike") : t("tweet.like")}
+        aria-label={t("tweet.likeLabel", { count: likeCount })}
         aria-pressed={liked}
         onClick={handleLike}
       >
