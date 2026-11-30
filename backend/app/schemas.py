@@ -7,7 +7,7 @@ from .core.constants import USERNAME_MIN_LEN, USERNAME_MAX_LEN, \
 class UserCreate(BaseModel):
     username: str = Field(..., min_length=USERNAME_MIN_LEN,
                           max_length=USERNAME_MAX_LEN)
-    email_str: EmailStr
+    email: EmailStr
     password: str = Field(..., min_length=PASSWORD_MIN_LEN)
 
 
