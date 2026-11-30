@@ -6,7 +6,7 @@ import es from "./es.json"
 // y números (Intl) use el mismo idioma que los textos.
 export const LOCALE = "es"
 
-// Se inicializa al importar este archivo (main.tsx lo importa antes que App),
+// Se inicializa al importar este archivo (main.tsx lo importa antes que el router),
 // así los componentes pueden usar useTranslation() sin configurar nada más.
 i18n.use(initReactI18next).init({
   lng: LOCALE,

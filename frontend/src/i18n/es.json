@@ -1,7 +1,7 @@
 {
   "nav": { "mainMenu": "Menú principal", "home": "Inicio", "search": "Buscar", "chat": "Chat", "canvas": "Lienzo", "profile": "Perfil", "settings": "Ajustes", "compose": "Publicar un tweet", "myProfile": "Tu perfil" },
   "search": { "placeholder": "Buscar", "label": "Buscar en 42", "youSearched": "Has buscado «{{q}}»" },
-  "comingSoon": { "title": "Próximamente", "body": "{{section}} todavía no está lista. ¡Estamos en ello!" },
+  "comingSoon": { "title": "Próximamente", "body": "La sección {{section}} todavía no está disponible. ¡Estamos en ello!" },
   "notFound": { "title": "Esta página no existe", "backHome": "Volver a Inicio" },
   "common": { "back": "Volver", "close": "Cerrar" },
   "time": { "now": "ahora" },

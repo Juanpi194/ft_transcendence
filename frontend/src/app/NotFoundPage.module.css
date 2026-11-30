@@ -1,0 +1,18 @@
+.notFound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+.title {
+  font-size: var(--font-size-xl);
+}
+
+/* Sin esto el enlace saldría con el morado de "ya visitado" del navegador */
+.link {
+  color: var(--color-accent);
+  font-size: var(--font-size-md);
+}
