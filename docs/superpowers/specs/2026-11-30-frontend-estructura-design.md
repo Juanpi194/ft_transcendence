@@ -187,7 +187,7 @@ Hay un boceto funcional en `.superpowers/brainstorm/19269-1796052615/content/par
   - `User`: id, username, displayName, avatarUrl (opcional), bannerUrl (opcional), bio, campus, joinedAt, followersCount, followingCount.
   - `Tweet`: id, autor, text, imageUrl (opcional), createdAt, likeCount, replyCount, retweetCount, likedByMe, retweetedByMe, replyToId (opcional) e interactionsLastHour.
   - Un tipo de elemento de lista que sea o un tweet o un retweet (quién lo retuiteó más el tweet original).
-- **Volumen:** unos 15 usuarios y unos 40 tweets, que incluyan imágenes, retweets y respuestas, quién sigue a quién y algunos me gusta de cada usuario. Se incluyen los 5 usuarios del `App.tsx` actual (`edu` y compañía) y los de los bocetos.
+- **Volumen:** unos 15 usuarios y unos 40 tweets, que incluyan imágenes, retweets y respuestas, quién sigue a quién y algunos me gusta de cada usuario. Se incluyen `edu` (el autor de los tweets del `App.tsx` actual) y los usuarios de los bocetos.
 - **Fechas relativas al momento de cargar** (por ejemplo, «hace 3 h» se calcula con `Date.now()`). Así, el mapa de las últimas 24 h siempre tiene contenido. Hay tweets de entre los últimos 5 minutos y las últimas 48 horas.
 - **Avatares:** si no hay imagen, un círculo de color con la inicial. Las pocas imágenes (portadas y fotos de tweets) son archivos pequeños dentro de `public/mock/`.
 - **Funciones de acceso con nombre claro** (`getUser`, `getTweet`, `getReplies`, `getFollowingFeed`, `getForYouTweets`, `getUserTweets`, `getUserLikes`, `getWhoToFollow`...). Los componentes usan estas funciones, nunca los arrays directamente.
