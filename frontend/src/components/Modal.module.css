@@ -1,0 +1,38 @@
+.dialog {
+  /* El reset global (* { margin: 0 }) quita el margin: auto que trae el
+     navegador para centrar el <dialog>, así que se vuelve a poner. */
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: var(--shadow-overlay);
+  width: calc(100% - 2 * var(--space-4));
+  max-width: var(--center-max);
+  max-height: calc(100% - 2 * var(--space-4));
+  /* showModal() ya lo coloca por encima de todo (capa superior del
+     navegador); el z-index deja la intención escrita con el resto del diseño. */
+  z-index: var(--z-modal);
+}
+
+/* Fondo oscuro: el color del texto con la mitad de opacidad, sin colores nuevos */
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--color-text) 50%, transparent);
+}
+
+.content {
+  padding: var(--space-4);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.title {
+  font-size: var(--font-size-lg);
+}

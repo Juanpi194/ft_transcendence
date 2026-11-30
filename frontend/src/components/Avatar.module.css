@@ -1,0 +1,27 @@
+/* Cada tamaño solo define --avatar-size; el ancho, el alto y la letra de la
+   inicial se calculan a partir de ese valor. */
+.sm { --avatar-size: 32px; }
+.md { --avatar-size: 40px; }
+.lg { --avatar-size: 48px; }
+.xl { --avatar-size: 120px; }
+
+.avatar {
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: var(--radius-full);
+  /* Dentro de una fila flex, el avatar no se aplasta si falta espacio */
+  flex-shrink: 0;
+  /* Mientras carga la imagen se ve un círculo gris en vez de un hueco */
+  background: var(--color-surface-hover);
+  /* Recorta la foto para llenar el círculo sin deformarla (solo afecta al <img>) */
+  object-fit: cover;
+}
+
+.initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent-contrast);
+  font-size: calc(var(--avatar-size) * 0.45);
+  font-weight: 700;
+}
