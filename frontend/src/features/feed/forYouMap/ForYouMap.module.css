@@ -1,0 +1,262 @@
+/* La línea «últimas 24 h» encima del mapa, a la derecha */
+.period {
+  padding: var(--space-1) var(--space-4);
+  text-align: right;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* El mapa ocupa lo que queda de pantalla bajo la cabecera y las pestañas,
+   dejando sitio para la línea de arriba y la leyenda de abajo: unos 156px en
+   total (cabecera y pestañas ~95px, la línea ~25px y la leyenda ~34px). Si
+   cambias esas alturas, ajusta este número. Si la ventana es muy baja, se
+   queda en 360px y la página hace scroll. position: relative porque cada
+   rectángulo se coloca en absoluto dentro de él. */
+.map {
+  position: relative;
+  height: calc(100dvh - 156px);
+  min-height: 360px;
+  margin: 0 var(--space-1);
+  overflow: hidden;
+}
+
+/* El envoltorio de cada rectángulo. El color de fondo se pone en línea (cada
+   tweet tiene el suyo). El borde transparente, con background-clip, deja 2px
+   de hueco entre rectángulos vecinos sin depender del color de la página.
+   La transición anima el cambio de sitio y de tamaño al expandir o cerrar; la
+   regla de «reducir movimiento» de index.css la anula. */
+.tile {
+  position: absolute;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background-clip: padding-box;
+  overflow: hidden;
+  color: var(--color-on-heat);
+  transition:
+    left 400ms ease,
+    top 400ms ease,
+    width 400ms ease,
+    height 400ms ease;
+}
+
+/* --- Rectángulo cerrado --- */
+
+.tileButton {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-2);
+  gap: var(--space-1);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+/* Al pasar el ratón se oscurece un poco (aclararlo bajaría el contraste del
+   texto blanco) */
+.tileButton:hover {
+  background: color-mix(in srgb, var(--color-heat-scrim) 50%, transparent);
+}
+
+.tileButton:focus-visible {
+  outline: 2px solid var(--color-on-heat);
+  outline-offset: -4px;
+}
+
+/* Mediano: solo caben el @usuario y el número, uno bajo el otro */
+.medium {
+  padding: var(--space-1) var(--space-2);
+  gap: 0;
+}
+
+/* Pequeño: solo el número, centrado */
+.small {
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  text-align: center;
+}
+
+.username {
+  flex: none;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* El texto se corta con puntos suspensivos en la última línea que cabe entera.
+   El número de líneas lo pone ForYouMap.tsx en línea (-webkit-line-clamp). */
+.text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  min-height: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  flex: none;
+  /* Empuja el número al fondo del rectángulo */
+  margin-top: auto;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.small .count {
+  margin-top: 0;
+}
+
+/* --- Rectángulo expandido --- */
+
+/* El <article> llena el rectángulo y hace scroll si el contenido no cabe
+   (ventanas estrechas: la mitad del mapa puede ser pequeña) */
+.expanded {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-3) var(--space-4);
+  overflow: auto;
+}
+
+.expanded:focus-visible {
+  outline: 2px solid var(--color-on-heat);
+  outline-offset: -4px;
+}
+
+/* Con el rectángulo bajo de alto, los hijos no se aplastan: se hace scroll */
+.expanded > * {
+  flex-shrink: 0;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  /* Deja sitio al botón de cerrar */
+  padding-right: var(--space-5);
+}
+
+.authorText {
+  min-width: 0;
+  font-size: var(--font-size-md);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.viewReplies {
+  align-self: flex-start;
+  color: inherit;
+  font-size: var(--font-size-sm);
+  text-decoration: underline;
+}
+
+.link:focus-visible,
+.viewReplies:focus-visible {
+  outline: 2px solid var(--color-on-heat);
+  outline-offset: 2px;
+}
+
+.fullText {
+  font-size: var(--font-size-lg);
+  line-height: 1.3;
+  /* Respeta los saltos de línea del tweet y parte las palabras larguísimas */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  border-radius: var(--radius-md);
+  /* Si la imagen es más alta que el máximo, se recorta en vez de deformarse */
+  object-fit: cover;
+}
+
+/* Barra blanca detrás de los botones de TweetActions. Ese componente pone un
+   margen arriba y un margen negativo a la izquierda, y el relleno de aquí lo
+   compensa para que el contenido quede centrado en la barra. El margen
+   superior automático la baja al fondo del rectángulo (con el enlace de las
+   respuestas debajo) cuando sobra alto; si no sobra, no hace nada. */
+.actions {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0 var(--space-4) var(--space-2) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-heat-scrim);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: color-mix(in srgb, var(--color-text) 45%, transparent);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--color-on-heat);
+  outline-offset: 2px;
+}
+
+/* --- Leyenda --- */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.legendBar {
+  width: 140px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--color-heat-cold), var(--color-heat-hot));
+}

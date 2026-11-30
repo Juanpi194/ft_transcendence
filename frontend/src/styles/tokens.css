@@ -22,9 +22,15 @@
   --color-retweet: #007f55;
 
   /* Extremos de la escala del mapa de calor: gris azulado (tranquilo) a
-     azul vivo (en racha). Los tonos intermedios se calculan entre ambos. */
+     azul vivo (en racha). Los tonos intermedios se calculan entre ambos.
+     El texto de los rectángulos es blanco (--color-on-heat) y se lee bien
+     en todo el degradado: 5,9:1 sobre el gris y 4,7:1 sobre el azul (con el
+     azul original, #1d9bf0, solo llegaba a 3:1). */
   --color-heat-cold: #56657a;
-  --color-heat-hot: #1d9bf0;
+  --color-heat-hot: #0a6fe8;
+  --color-on-heat: #ffffff;
+  /* Velo oscuro translúcido para el botón de cerrar sobre un rectángulo */
+  --color-heat-scrim: rgba(0, 0, 0, 0.3);
 
   /* Espacios */
   --space-1: 4px;

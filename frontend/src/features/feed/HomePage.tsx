@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { EmptyState } from "../../components/EmptyState"
 import { Tabs } from "../../components/Tabs"
 import { Composer } from "../tweets/Composer"
+import { ForYouMap } from "./forYouMap/ForYouMap"
 import { FollowingList } from "./FollowingList"
 import styles from "./HomePage.module.css"
 
@@ -37,8 +37,7 @@ export function HomePage() {
             <FollowingList />
           </>
         ) : (
-          // Provisional: la pestaña «Para ti» (el mapa) llega en la tarea 9
-          <EmptyState>{t("comingSoon.title")}</EmptyState>
+          <ForYouMap />
         )}
       </div>
     </>
