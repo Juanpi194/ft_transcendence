@@ -46,3 +46,13 @@ class AlreadyBlockedError(SocialError):
     pass
 
 
+class AuthError(Exception):
+    pass
+
+
+class UsernameAlreadyUsedError(AuthError):
+    pass
+
+
+class MailAlreadyUsedError(AuthError):
+    pass
