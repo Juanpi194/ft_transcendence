@@ -155,16 +155,22 @@ function TileButton({ tweet, rect, autoFocus, onOpen }: TileButtonProps) {
       autoFocus={autoFocus}
       onClick={onOpen}
     >
-      {size !== "small" && <span className={styles.username}>@{tweet.author.username}</span>}
+      {(size === "medium" || size === "large") && (
+        <span className={styles.username}>@{tweet.author.username}</span>
+      )}
       {size === "large" && (
         // WebkitLineClamp: máximo `lines` líneas y puntos suspensivos al final
         <span className={styles.text} style={{ WebkitLineClamp: lines }}>
           {tweet.text}
         </span>
       )}
-      <span className={styles.count}>
-        {size === "large" ? t("map.interactions", { count }) : count}
-      </span>
+      {/* Diminuto: sin texto. El rectángulo sigue siendo un botón y su
+          aria-label y title llevan el tweet completo. */}
+      {size !== "tiny" && (
+        <span className={styles.count}>
+          {size === "large" ? t("map.interactions", { count }) : count}
+        </span>
+      )}
     </button>
   )
 }

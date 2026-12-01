@@ -179,4 +179,23 @@ describe("tileSize", () => {
     expect(tileSize({ id: "a", x: 0, y: 0, width: 140, height: 90 })).toBe("medium")
     expect(tileSize({ id: "a", x: 0, y: 0, width: 70, height: 45 })).toBe("small")
   })
+
+  it("diminuto: no cabe ni una línea de 13 px con su número entero", () => {
+    expect(tileSize({ id: "a", x: 0, y: 0, width: 23, height: 12 })).toBe("tiny")
+    expect(tileSize({ id: "a", x: 0, y: 0, width: 8, height: 300 })).toBe("tiny")
+    expect(tileSize({ id: "a", x: 0, y: 0, width: 300, height: 8 })).toBe("tiny")
+  })
+
+  it("diminuto: basta con que falte ancho o alto, no hacen falta los dos", () => {
+    expect(tileSize({ id: "a", x: 0, y: 0, width: 27, height: 100 })).toBe("tiny")
+    expect(tileSize({ id: "a", x: 0, y: 0, width: 100, height: 19 })).toBe("tiny")
+  })
+
+  it("diminuto: el límite exacto (28 de ancho, 20 de alto) ya es pequeño", () => {
+    // Aquí el límite va al revés que arriba: se es diminuto por estar por
+    // debajo (< 28, < 20), así que 28 y 20 justos todavía caben.
+    expect(tileSize({ id: "a", x: 0, y: 0, width: 28, height: 20 })).toBe("small")
+    expect(tileSize({ id: "a", x: 0, y: 0, width: 27.9, height: 20 })).toBe("tiny")
+    expect(tileSize({ id: "a", x: 0, y: 0, width: 28, height: 19.9 })).toBe("tiny")
+  })
 })

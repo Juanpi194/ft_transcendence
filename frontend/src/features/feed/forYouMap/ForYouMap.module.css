@@ -86,6 +86,12 @@
   text-align: center;
 }
 
+/* Diminuto: ForYouMap.tsx no pinta nada dentro, así que tampoco hace falta
+   relleno (cada píxel cuenta en un rectángulo de 12 px de alto). */
+.tiny {
+  padding: 0;
+}
+
 .username {
   flex: none;
   font-weight: 700;

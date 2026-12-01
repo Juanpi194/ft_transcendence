@@ -6,7 +6,7 @@ import type { Tweet } from "../../../types"
 // cuánto pesa cada tweet, cómo de caliente está y qué tamaño de letra le toca.
 
 export type TileRect = { id: string; x: number; y: number; width: number; height: number }
-export type TileSize = "large" | "medium" | "small"
+export type TileSize = "large" | "medium" | "small" | "tiny"
 
 // Peso de un tweet en el mapa: sus interacciones, pero nunca menos de 1.
 // Con 0 el rectángulo tendría área 0 y desaparecería del mapa.
@@ -75,6 +75,12 @@ export function layoutTiles(
 
 // Tamaño de un rectángulo, para decidir cuánto contenido cabe dentro.
 export function tileSize(rect: TileRect): TileSize {
+  // Diminuto: ni una línea de 13 px con su número cabe entera (la línea mide
+  // ~17 px de alto y tres cifras ~22 px de ancho, más 1 px de borde por cada
+  // lado). Mejor no escribir nada que enseñar la mitad de un número. Basta con
+  // que falte ancho o alto, y el límite va por debajo (< 28, < 20), al revés
+  // que los demás: un rectángulo de 28x20 justos todavía lo enseña.
+  if (rect.width < 28 || rect.height < 20) return "tiny"
   if (rect.width > 140 && rect.height > 90) return "large"
   if (rect.width > 70 && rect.height > 45) return "medium"
   return "small"
