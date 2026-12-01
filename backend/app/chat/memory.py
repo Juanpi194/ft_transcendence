@@ -1,5 +1,6 @@
 """
-Temporary storage with dictionaries. Everything is lost when the server stops.
+Almacenamiento temporal con diccionarios. Se pierde todo al parar el
+servidor.
 """
 
 from dataclasses import replace
@@ -7,8 +8,8 @@ from datetime import datetime, timezone
 from itertools import count
 from threading import RLock
 
-from .domain import Block, Conversation, ConversationType, Member, \
-    MemberRole, Message
+from .domain import Conversation, ConversationType, Member, MemberRole, \
+    Message
 
 
 def _now() -> datetime:
@@ -17,12 +18,13 @@ def _now() -> datetime:
 
 class MemoryChatRepository:
     """
-    Implements ChatRepository.
+    Implementa ChatRepository.
 
-    FastAPI may run several requests at the same time in different threads,
-    so every method that touches the data takes the lock first.
-    Conversations and members are returned as copies: changing one of them
-    does not change what is stored, just like with a real database.
+    FastAPI puede atender varias peticiones a la vez en hilos distintos,
+    así que todo método que toca los datos coge el lock primero.
+    Las conversaciones y los miembros se devuelven como copias: cambiar
+    uno de ellos no cambia lo que hay guardado, igual que con una base
+    de datos real.
     """
 
     def __init__(self) -> None:
@@ -31,13 +33,11 @@ class MemoryChatRepository:
         self._message_ids = count(1)
         self._conversations: dict[int, Conversation] = {}
         self._direct_ids: dict[tuple[int, int], int] = {}
-        """(lower user id, higher user id) -> conversation id"""
+        """(id de usuario menor, id de usuario mayor) -> id de conversación"""
         self._members: dict[int, dict[int, Member]] = {}
-        """conversation id -> user id -> member"""
+        """id de conversación -> id de usuario -> miembro"""
         self._messages: dict[int, list[Message]] = {}
-        """conversation id -> messages"""
-        self._blocks: dict[tuple[int, int], Block] = {}
-        """(blocker id, blocked id) -> block"""
+        """id de conversación -> mensajes"""
 
     # conversacioones
     def get_or_create_direct(self, user_id: int,
@@ -125,27 +125,6 @@ class MemoryChatRepository:
             if before_id is not None:
                 messages = [m for m in messages if m.id < before_id]
             return messages[-limit:]
-
-    # blocks
-    def add_block(self, blocker_id: int, blocked_id: int) -> Block:
-        key = (blocker_id, blocked_id)
-        with self._lock:
-            if key not in self._blocks:
-                self._blocks[key] = Block(blocker_id, blocked_id, _now())
-            return self._blocks[key]
-
-    def remove_block(self, blocker_id: int, blocked_id: int) -> None:
-        with self._lock:
-            self._blocks.pop((blocker_id, blocked_id), None)
-
-    def is_blocked(self, blocker_id: int, blocked_id: int) -> bool:
-        with self._lock:
-            return (blocker_id, blocked_id) in self._blocks
-
-    def list_blocks(self, blocker_id: int) -> list[Block]:
-        with self._lock:
-            return [block for block in self._blocks.values()
-                    if block.blocker_id == blocker_id]
 
     # FUNCIONES AUXILIARES
     def _create(self, type_: ConversationType, created_by: int,

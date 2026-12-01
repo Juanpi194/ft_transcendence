@@ -1,8 +1,8 @@
 """
-Plain data used by the chat.
+Datos sencillos que usa el chat.
 
-Nothing here knows about the database or FastAPI.
-Users are only referenced by their id (users.id is an integer).
+Nada de aquí sabe nada de la base de datos ni de FastAPI.
+A los usuarios solo se les referencia por su id (users.id es un entero).
 """
 
 from dataclasses import dataclass
@@ -23,18 +23,18 @@ class MemberRole(str, Enum):
 
 @dataclass
 class Conversation:
-    """A private chat (two members) or a group."""
+    """Un chat privado (dos miembros) o un grupo."""
     id: int
     type: ConversationType
     created_by: int
     created_at: datetime
     name: str | None = None
-    """Only groups have a name."""
+    """Solo los grupos tienen nombre."""
 
 
 @dataclass
 class Member:
-    """A user inside a conversation."""
+    """Un usuario dentro de una conversación."""
     conversation_id: int
     user_id: int
     joined_at: datetime
@@ -48,12 +48,4 @@ class Message:
     conversation_id: int
     sender_id: int
     content: str
-    created_at: datetime
-
-
-@dataclass(frozen=True)
-class Block:
-    """blocker_id does not want to hear from blocked_id."""
-    blocker_id: int
-    blocked_id: int
     created_at: datetime
