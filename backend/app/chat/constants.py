@@ -1,5 +1,5 @@
 """
-Limits of the chat
+Límites del chat
 """
 
 MESSAGE_MIN_LEN = 1

@@ -1,6 +1,6 @@
 """
-One user of the chat. Open one terminal for each user, with the server
-(chat_server.py) already running. Development only.
+Un usuario del chat. Abre una terminal por cada usuario, con el servidor
+(chat_server.py) ya en marcha. Solo desarrollo.
 
     python3 chat_terminal.py
 """
@@ -17,7 +17,7 @@ from chat_server import SOCKET_PATH
 
 
 def clean(text: str) -> str:
-    """Without the characters that could control the terminal."""
+    """Sin los caracteres que podrían controlar la terminal."""
     return "".join(c if c.isprintable() else " " for c in text)
 
 
@@ -26,7 +26,7 @@ def send(connection: socket.socket, data: dict) -> None:
 
 
 def login() -> tuple[str, socket.socket, TextIO]:
-    """Ask for the users until the server accepts them."""
+    """Pregunta por los usuarios hasta que el servidor los acepta."""
     while True:
         me = input("Tu usuario: ").strip().lower()
         other = input("¿Con quién quieres hablar?: ").strip().lower()
@@ -50,7 +50,7 @@ def login() -> tuple[str, socket.socket, TextIO]:
 
 
 def show_messages(lines: TextIO, prompt: str) -> None:
-    """Runs in another thread, because input() stops the main one."""
+    """Se ejecuta en otro hilo, porque input() detiene el principal."""
     try:
         for line in lines:
             data = json.loads(line)

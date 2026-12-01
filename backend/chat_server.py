@@ -1,11 +1,11 @@
 """
-Server to try the chat from several terminals. Development only.
+Servidor para probar el chat desde varias terminales. Solo desarrollo.
 
     python3 chat_server.py
 
-The terminals connect to it through a Unix socket: a special file that two
-programs of the same computer use to talk. Everything is sent as JSON, one
-object per line.
+Las terminales se conectan a él por un socket Unix: un archivo especial
+que usan dos programas del mismo ordenador para hablar. Todo se manda
+como JSON, un objeto por línea.
 """
 
 import asyncio
@@ -30,7 +30,7 @@ def send(writer: StreamWriter, data: dict) -> None:
 
 
 async def receive(reader: StreamReader) -> dict | None:
-    """The next object, or None if there are no more or it is not valid."""
+    """El siguiente objeto, o None si no hay más o no es válido."""
     try:
         data = json.loads(await reader.readline())
     except (ConnectionError, ValueError):
@@ -39,7 +39,7 @@ async def receive(reader: StreamReader) -> dict | None:
 
 
 def username_error(name: object) -> str | None:
-    """Why the username is not valid, or None if it is."""
+    """Por qué el usuario no es válido, o None si lo es."""
     if not isinstance(name, str) or not name.isidentifier():
         return "usa solo letras, números y _, sin empezar por un número"
     if not USERNAME_MIN_LEN <= len(name) <= USERNAME_MAX_LEN:
@@ -52,12 +52,12 @@ class ChatServer:
     def __init__(self) -> None:
         self.repo = MemoryChatRepository()
         self.user_ids: dict[str, int] = {}
-        """username -> id. TEMPORARY, until there are real users"""
+        """username -> id. TEMPORAL, hasta que haya usuarios reales"""
         self.online: dict[int, tuple[int, StreamWriter]] = {}
-        """user id -> the conversation it has open and its connection"""
+        """id de usuario -> la conversación que tiene abierta y su conexión"""
 
     def user_id(self, name: str) -> int:
-        """The id of the user, a new one the first time it appears."""
+        """El id del usuario, uno nuevo la primera vez que aparece."""
         return self.user_ids.setdefault(name, len(self.user_ids) + 1)
 
     def login_error(self, me: object, other: object) -> str | None:
@@ -73,7 +73,7 @@ class ChatServer:
 
     async def handle(self, reader: StreamReader,
                      writer: StreamWriter) -> None:
-        """Runs once for each terminal, until it disconnects."""
+        """Se ejecuta una vez por cada terminal, hasta que se desconecta."""
         try:
             login = await receive(reader)
             if login is None:

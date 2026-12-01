@@ -1,5 +1,5 @@
 """
-What the API receives and what it answers
+Lo que recibe la API y lo que responde
 """
 
 from datetime import datetime
@@ -21,7 +21,7 @@ MessageText = Annotated[str, StringConstraints(
     min_length=MESSAGE_MIN_LEN, max_length=MESSAGE_MAX_LEN)]
 
 
-# INPUT
+# ENTRADA
 class UserIdIn(BaseModel):
     user_id: int
 
@@ -34,7 +34,7 @@ class MessageIn(BaseModel):
     content: MessageText
 
 
-# OUTPUT
+# SALIDA
 class ConversationOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
