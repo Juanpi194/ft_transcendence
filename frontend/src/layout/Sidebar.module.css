@@ -22,8 +22,12 @@
   padding: var(--space-3) var(--space-2);
   background: var(--color-bg);
   border-right: 1px solid var(--color-border);
-  /* Recorta los nombres mientras el menú está plegado */
-  overflow: hidden;
+  /* Recorta los nombres mientras el menú está plegado (overflow-x). En
+     vertical, si la ventana es baja y no cabe todo, el menú hace scroll en
+     vez de cortarse: con overflow: hidden el ＋ salía cortado y el avatar
+     de abajo no se veía. */
+  overflow-x: hidden;
+  overflow-y: auto;
   transition: width 150ms ease, box-shadow 150ms ease;
 }
 

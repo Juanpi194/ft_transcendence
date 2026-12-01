@@ -228,9 +228,13 @@ function ExpandedTweet({ tweet, onClose }: ExpandedTweetProps) {
         <TweetActions tweet={tweet} />
       </div>
 
-      <Link to={`/tweet/${tweet.id}`} className={styles.viewReplies}>
-        {t("tweet.viewReplies", { count: tweet.replyCount })}
-      </Link>
+      {/* Sin respuestas no hay nada que ver ahí, y el botón 💬 de arriba ya
+          lleva a la página del tweet para ser el primero en responder. */}
+      {tweet.replyCount > 0 && (
+        <Link to={`/tweet/${tweet.id}`} className={styles.viewReplies}>
+          {t("tweet.viewReplies", { count: tweet.replyCount })}
+        </Link>
+      )}
     </article>
   )
 }

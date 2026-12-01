@@ -31,8 +31,9 @@ export function Sidebar({ onCompose }: SidebarProps) {
           posición absoluta dentro de ella, así que al ensancharse tapa el
           centro en vez de empujarlo. */}
       <div className={styles.panel}>
-        {/* Link y no NavLink: "/" coincide con todas las rutas y estaría siempre resaltado */}
-        <Link to="/" className={styles.logo}>42</Link>
+        {/* Link y no NavLink: "/" coincide con todas las rutas y estaría siempre resaltado.
+            aria-label porque el texto visible («42») no dice a dónde lleva el enlace. */}
+        <Link to="/" className={styles.logo} aria-label={t("nav.home")}>42</Link>
 
         {/* Cada enlace es: el icono (un emoji) en una caja de ancho fijo, para que
             no se mueva al desplegar el menú, y el nombre al lado. El nombre se

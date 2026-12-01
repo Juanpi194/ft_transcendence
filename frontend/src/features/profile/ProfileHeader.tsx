@@ -52,10 +52,10 @@ export function ProfileHeader({ user, isMe }: ProfileHeaderProps) {
                   <span aria-hidden="true" className={styles.emoji}>✉️ </span>
                   {t("profile.message")}
                 </Link>
-                {/* El texto visible es el nombre del botón y aria-pressed dice si está activado */}
+                {/* Sin aria-pressed: el texto visible (Seguir / Siguiendo) ya dice el
+                    estado, y si el lector también anunciara «pulsado» lo diría dos veces. */}
                 <Button
                   variant={following ? "outline" : "primary"}
-                  aria-pressed={following}
                   onClick={() => setFollowing((prev) => !prev)}
                 >
                   {following ? t("profile.following") : t("profile.follow")}
