@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Outlet } from "react-router"
+import { Outlet, ScrollRestoration } from "react-router"
 import { useTranslation } from "react-i18next"
 import { Modal } from "../components/Modal"
 import { Composer } from "../features/tweets/Composer"
@@ -23,6 +23,12 @@ export function Layout() {
         </main>
         <RightColumn />
       </div>
+
+      {/* Una sola vez, aquí: al navegar a otra página vuelve arriba (si no, el
+          scroll de la anterior se arrastra y no se ve el título) y al volver
+          atrás recupera la posición que tenía. En una SPA el navegador no lo
+          resuelve bien solo, porque la página no se recarga. */}
+      <ScrollRestoration />
 
       {/* Con Esc el <dialog> se cierra solo y Modal avisa con onClose, por eso
           onClose tiene que dejar siempre `open` en false. */}
