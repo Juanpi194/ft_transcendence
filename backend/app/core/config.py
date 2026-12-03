@@ -6,6 +6,9 @@ from pydantic import ValidationError
 
 class Settings(BaseSettings):
     database_url: PostgresDsn
+    token_secret_key: str
+    token_algorithm: str
+    token_expire_minutes: int
     """
     Looks for an environment variable that is named the same way the
     variable is (does not care about uppercase or lowercase).
@@ -15,5 +18,5 @@ class Settings(BaseSettings):
 try:
     settings = Settings()
 except ValidationError as e:
-    raise RuntimeError("The DATABASE_URL variable is not set "
-                       "or is not a valid one.") from e
+    raise RuntimeError("Missing or invalid environment variables; "
+                       "see .env.example") from e
