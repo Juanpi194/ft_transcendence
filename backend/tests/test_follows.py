@@ -1,10 +1,9 @@
 import pytest
-
 from sqlalchemy.orm import Session
 
 from app.services.follows import follow_user, unfollow_user, \
     accept_follow_request, reject_follow_request
-from app.services.exceptions import SelfFollowError, UserNotFoundError, \
+from app.core.exceptions import SelfFollowError, UserNotFoundError, \
     AlreadyFollowingError, BlockedError, NotFollowingError, \
     FollowAlreadyAcceptedError, FollowRequestNotFoundError
 from app.models import Follow

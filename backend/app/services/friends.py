@@ -3,7 +3,7 @@ from sqlalchemy import select
 
 from app.models import User, Follow
 from app.core.constants import FOLLOW_ACCEPTED_TXT
-from app.services.exceptions import UserNotFoundError
+from app.core.exceptions import UserNotFoundError
 
 
 def get_friends(db: Session, user_id: int) -> list[int]:

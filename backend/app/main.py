@@ -7,7 +7,7 @@ from app.routers.auth import router
 from app.database import get_db
 from app.core.constants import API_NAME
 from app.services.follows import follow_user
-from app.services.exceptions import SocialError
+from app.core.exceptions import SocialError
 
 app = FastAPI(title=API_NAME)
 app.include_router(router)

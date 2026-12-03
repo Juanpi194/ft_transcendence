@@ -1,10 +1,9 @@
 import pytest
-
 from sqlalchemy.orm import Session
 
 from app.services.follows import follow_user
 from app.services.friends import get_friends
-from app.services.exceptions import UserNotFoundError
+from app.core.exceptions import UserNotFoundError
 from tests.helpers import create_user
 
 

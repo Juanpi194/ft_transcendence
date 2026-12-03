@@ -54,7 +54,7 @@ class UsernameAlreadyUsedError(AuthError):
     pass
 
 
-class MailAlreadyUsedError(AuthError):
+class EmailAlreadyUsedError(AuthError):
     pass
 
 
@@ -63,3 +63,15 @@ class InvalidCredentialsError(AuthError):
 
     def __init__(self):
         super().__init__(self._ERR_MSG)
+
+
+class TokenError(AuthError):
+    pass
+
+
+class ExpiredTokenError(TokenError):
+    pass
+
+
+class InvalidTokenError(TokenError):
+    pass

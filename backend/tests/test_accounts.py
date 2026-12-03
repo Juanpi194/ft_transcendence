@@ -1,10 +1,9 @@
 import pytest
-
 from sqlalchemy.orm import Session
 
 from app.services.accounts import make_account_public, make_account_private
 from app.services.follows import follow_user
-from app.services.exceptions import UserNotFoundError, \
+from app.core.exceptions import UserNotFoundError, \
     AccountAlreadyPrivateError, AccountAlreadyPublicError
 # from app.models import User
 from app.core.constants import FOLLOW_ACCEPTED_TXT, FOLLOW_PENDING_TXT

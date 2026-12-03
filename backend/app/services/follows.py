@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
 from ..models import User, Block, Follow
-from .exceptions import SelfFollowError, UserNotFoundError, \
+from ..core.exceptions import SelfFollowError, UserNotFoundError, \
     BlockedError, AlreadyFollowingError, NotFollowingError, \
     FollowAlreadyAcceptedError, FollowRequestNotFoundError
 from ..core.constants import FOLLOW_PENDING_TXT, FOLLOW_ACCEPTED_TXT

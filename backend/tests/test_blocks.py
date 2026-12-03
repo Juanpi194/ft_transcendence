@@ -1,10 +1,9 @@
 import pytest
-
 from sqlalchemy.orm import Session
 
 from app.services.follows import follow_user
 from app.services.blocks import block_user
-from app.services.exceptions import SelfBlockError, UserNotFoundError, \
+from app.core.exceptions import SelfBlockError, UserNotFoundError, \
     AlreadyBlockedError
 from app.models import Follow
 from tests.helpers import create_user
