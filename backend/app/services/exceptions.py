@@ -56,3 +56,10 @@ class UsernameAlreadyUsedError(AuthError):
 
 class MailAlreadyUsedError(AuthError):
     pass
+
+
+class InvalidCredentialsError(AuthError):
+    _ERR_MSG = "Credentials are wrong."
+
+    def __init__(self):
+        super().__init__(self._ERR_MSG)

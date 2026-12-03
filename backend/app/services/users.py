@@ -3,9 +3,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from ..models import User
-from .exceptions import AuthError, MailAlreadyUsedError, \
-    UsernameAlreadyUsedError
-from ..core.security import hash_password
+from .exceptions import MailAlreadyUsedError, UsernameAlreadyUsedError, \
+    InvalidCredentialsError
+from ..core.security import hash_password, verify_password
 
 
 def _is_mail_used(db: Session, email: str) -> bool:
@@ -46,3 +46,15 @@ def register_user(db: Session, username: str, email: str, pwd: str) -> User:
         raise
     db.refresh(new_user)
     return new_user
+
+
+def authenticate_user(db: Session, mail: str, pwd: str) -> User:
+    stmt = select(User).where(User.email == mail)
+    user_found = db.execute(stmt).scalars().first()
+    if user_found is None:
+        raise InvalidCredentialsError
+    if not verify_password(pwd, user_found.hashed_password):
+        raise InvalidCredentialsError
+    if not user_found.is_active:
+        raise InvalidCredentialsError
+    return user_found
