@@ -5,15 +5,15 @@ from pydantic import ValidationError
 
 
 class Settings(BaseSettings):
-    database_url: PostgresDsn
-    token_secret_key: str
-    token_algorithm: str
-    token_expire_minutes: int
     """
     Looks for an environment variable that is named the same way the
     variable is (does not care about uppercase or lowercase).
     When using it, cast it to str.
     """
+    database_url: PostgresDsn
+    token_secret_key: str
+    token_algorithm: str
+    token_expire_minutes: int
 
 try:
     settings = Settings()
