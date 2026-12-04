@@ -28,6 +28,7 @@ def create_access_token(user_id: int) -> str:
 def decode_token(token: str) -> int:
     """
     Returns user_id if the token is valid.
+    Raises ExpiredSignatureError and InvalidTokenError (both are TokenError).
     """
     try:
         token_dict = jwt.decode(token, key=settings.token_secret_key,
