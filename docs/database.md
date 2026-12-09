@@ -81,10 +81,11 @@ Estas reglas **no las impone el esquema**: tiene que cumplirlas el código del b
 4. **Seguir a alguien bloqueado.** Antes de crear un seguimiento hay que comprobar que no existe un bloqueo entre los dos usuarios, en cualquiera de las dos direcciones.
 5. **Dejar de seguir y rechazar.** Dejar de seguir a alguien, y rechazar una solicitud pendiente, **borran la fila** de `follows`. Si el usuario rechazado quiere impedir que lo intente de nuevo, la herramienta es bloquear. Rechazar una solicitud que ya está aceptada está prohibido (`FollowAlreadyAcceptedError`): para quitar a un seguidor, se bloquea.
 6. **Amigos.** Dos usuarios son amigos cuando existen **las dos filas** de `follows` (A sigue a B y B sigue a A) con `status = accepted`. La amistad **no se guarda** en ninguna tabla: se calcula con una consulta.
+7. **Seguidores y seguidos.** Solo cuentan las filas con `status = accepted`. Una solicitud pendiente **no es un seguidor**: aparece únicamente en la lista de solicitudes pendientes de la cuenta seguida.
 
 ## Servicios
 
-Las reglas anteriores están implementadas en `backend/app/services/`. Los endpoints deben llamar a estas funciones y no escribir en las tablas directamente. Todas reciben la sesión `db` como primer argumento y todas las excepciones heredan de `SocialError` (`services/exceptions.py`).
+Las reglas anteriores están implementadas en `backend/app/services/`. Los endpoints deben llamar a estas funciones y no escribir en las tablas directamente. Todas reciben la sesión `db` como primer argumento y todas las excepciones heredan de `SocialError` (`core/exceptions.py`).
 
 Seguimientos (`follows.py`):
 
@@ -92,6 +93,9 @@ Seguimientos (`follows.py`):
 - `unfollow_user(db, follower_id, followed_id)`: lanza `NotFollowingError`.
 - `accept_follow_request(db, user_id, requester_id)`: `user_id` es quien decide y `requester_id` quien pidió seguir. Lanza `FollowRequestNotFoundError` y `FollowAlreadyAcceptedError`.
 - `reject_follow_request(db, user_id, requester_id)`: mismos parámetros y mismas excepciones.
+- `get_pending_requests(db, user_id)`: devuelve la lista de `User` que han pedido seguir a `user_id` y siguen pendientes. Lanza `UserNotFoundError`.
+- `get_followers(db, user_id)`: devuelve la lista de `User` que siguen a `user_id`. Solo cuentan los seguimientos aceptados. Lanza `UserNotFoundError`.
+- `get_followed_users(db, user_id)`: devuelve la lista de `User` a los que sigue `user_id`. Solo cuentan los seguimientos aceptados. Lanza `UserNotFoundError`.
 
 Visibilidad de la cuenta (`accounts.py`):
 
@@ -105,12 +109,12 @@ Bloqueos (`blocks.py`):
 
 Amigos (`friends.py`):
 
-- `get_friends(db, user_id)`: devuelve la lista de ids de los amigos. Lanza `UserNotFoundError`.
+- `get_friends(db, user_id)`: devuelve la lista de `User` que son amigos de `user_id`. Lanza `UserNotFoundError`.
 
 Dos cosas que hay que tener en cuenta al usarlos:
 
-- Cada servicio que modifica datos hace su propio commit
-- **Los servicios no comprueban quién llama.** Solo reciben ids. Cuando haya autenticación, el endpoint debe sacar el id del usuario del token, y no de un parámetro como hace ahora el endpoint provisional de seguir.
+- Los servicios que modifican datos hacen su propio commit. Los que solo consultan (listas y amigos) no modifican nada.
+- **Los servicios no comprueban quién llama.** Solo reciben ids. El endpoint saca el id del usuario del token (con la dependencia `get_current_user`), y nunca de un parámetro que envíe el cliente. Los endpoints están en `backend/app/routers/`, y la lista actualizada está en `/docs`.
 
 ## Cómo cambiar el esquema
 
