@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import delete
 
 from ..models import Block, User, Follow
-from .exceptions import UserNotFoundError, SelfBlockError, AlreadyBlockedError
+from ..core.exceptions import UserNotFoundError, SelfBlockError, AlreadyBlockedError
 
 
 def block_user(db: Session, blocker_id: int, blocked_id: int) -> Block:

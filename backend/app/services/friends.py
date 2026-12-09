@@ -3,10 +3,10 @@ from sqlalchemy import select
 
 from app.models import User, Follow
 from app.core.constants import FOLLOW_ACCEPTED_TXT
-from app.services.exceptions import UserNotFoundError
+from app.core.exceptions import UserNotFoundError
 
 
-def get_friends(db: Session, user_id: int) -> list[int]:
+def get_friends(db: Session, user_id: int) -> list[User]:
     if db.get(User, user_id) is None:
         raise UserNotFoundError(f"User '{user_id}' does not exist.")
 
@@ -29,7 +29,15 @@ def get_friends(db: Session, user_id: int) -> list[int]:
     user_followers_rows = db.execute(stmt_user_followers).all()
 
     # Do the intersection
-    follows_ids = [follow[0] for follow in user_follows_rows]
-    followers_ids = [follower[0] for follower in user_followers_rows]
+    follows_ids: list[int] = [follow[0] for follow
+                              in user_follows_rows]
+    followers_ids: list[int] = [follower[0] for follower
+                                in user_followers_rows]
     follow_intersection: set[int] = set(follows_ids) & set(followers_ids)
-    return list(follow_intersection)
+
+    # Get the users from the intersection ids
+    find_users_stmt = select(User).where(User.id.in_(follow_intersection))
+    users = db.execute(find_users_stmt).scalars().all()
+
+    # Cast to list
+    return list(users)

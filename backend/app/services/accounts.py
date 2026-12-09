@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import update
 
 from ..models import User, Follow
-from .exceptions import UserNotFoundError, AccountAlreadyPrivateError, \
+from ..core.exceptions import UserNotFoundError, AccountAlreadyPrivateError, \
     AccountAlreadyPublicError
 from ..core.constants import FOLLOW_PENDING_TXT, FOLLOW_ACCEPTED_TXT
 

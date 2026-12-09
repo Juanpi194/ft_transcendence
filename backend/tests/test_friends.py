@@ -1,10 +1,9 @@
 import pytest
-
 from sqlalchemy.orm import Session
 
 from app.services.follows import follow_user
 from app.services.friends import get_friends
-from app.services.exceptions import UserNotFoundError
+from app.core.exceptions import UserNotFoundError
 from tests.helpers import create_user
 
 
@@ -18,7 +17,7 @@ def test_get_friends(db: Session) -> None:
     user_1_friends = get_friends(db, user_1.id)
     assert len(user_1_friends) == 1, \
         f"User '{user_1.id}' friend list should only contain '{user_3.id}'."
-    assert user_1_friends[0] == user_3.id, \
+    assert user_1_friends[0].id == user_3.id, \
         f"User '{user_3.id}' was not added to '{user_1.id}' friend list."
 
 

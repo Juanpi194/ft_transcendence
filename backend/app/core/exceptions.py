@@ -46,3 +46,32 @@ class AlreadyBlockedError(SocialError):
     pass
 
 
+class AuthError(Exception):
+    pass
+
+
+class UsernameAlreadyUsedError(AuthError):
+    pass
+
+
+class EmailAlreadyUsedError(AuthError):
+    pass
+
+
+class InvalidCredentialsError(AuthError):
+    _ERR_MSG = "Credentials are wrong."
+
+    def __init__(self):
+        super().__init__(self._ERR_MSG)
+
+
+class TokenError(AuthError):
+    pass
+
+
+class ExpiredTokenError(TokenError):
+    pass
+
+
+class InvalidTokenError(TokenError):
+    pass
