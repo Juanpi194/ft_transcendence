@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from sqlalchemy import select, Select
 
 from ..models import User, Block, Follow
 from ..core.exceptions import SelfFollowError, UserNotFoundError, \
@@ -80,3 +81,46 @@ def reject_follow_request(db: Session,
                                          f"accepted '{requester_id}' request.")
     db.delete(follow)
     db.commit()
+
+
+def _get_users_from_stmt(db: Session, user_id: int,
+                         stmt: Select) -> list[User]:
+    """
+    Returns a list of users selected by stmt.
+    """
+    if db.get(User, user_id) is None:
+        raise UserNotFoundError(f"User '{user_id}' does not exist.")
+
+    users = db.execute(stmt).scalars().all()
+    return list(users)
+
+
+def get_pending_requests(db: Session, user_id: int) -> list[User]:
+    # Join makes a "couple". In this case, every Follow is related to a User.
+    stmt = select(User).join(Follow, Follow.follower_id == User.id).where(
+        (Follow.followed_id == user_id) &
+        (Follow.status == FOLLOW_PENDING_TXT)
+    )
+
+    pending_request_users = _get_users_from_stmt(db, user_id, stmt)
+    return pending_request_users
+
+
+def get_followers(db: Session, user_id: int) -> list[User]:
+    stmt = select(User).join(Follow, Follow.follower_id == User.id).where(
+        (Follow.followed_id == user_id) &
+        (Follow.status == FOLLOW_ACCEPTED_TXT)
+    )
+
+    followers = _get_users_from_stmt(db, user_id, stmt)
+    return followers
+
+
+def get_followed_users(db: Session, user_id: int) -> list[User]:
+    stmt = select(User).join(Follow, Follow.followed_id == User.id).where(
+        (Follow.follower_id == user_id) &
+        (Follow.status == FOLLOW_ACCEPTED_TXT)
+    )
+
+    followed_users = _get_users_from_stmt(db, user_id, stmt)
+    return followed_users
