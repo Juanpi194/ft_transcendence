@@ -1,10 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from ..schemas import UserResponse
+from ..schemas import UserResponse, UserSummary
 from ..models import User
+from ..core.constants import SEARCH_MIN_CHARACTERS, SEARCH_MAX_CHARACTERS
 from ..dependencies import get_current_user
 from ..services.accounts import make_account_public, make_account_private
+from ..services.users import search_users
 from ..database import get_db
 from ..core.exceptions import UserNotFoundError, AccountAlreadyPrivateError, \
     AccountAlreadyPublicError
@@ -40,3 +42,12 @@ def switch_to_public(user: User = Depends(get_current_user),
         raise HTTPException(status_code=404, detail=str(e))
     except AccountAlreadyPublicError as e:
         raise HTTPException(status_code=409, detail=str(e))
+
+
+@router.get("/search", status_code=200, response_model=list[UserSummary])
+def list_users(q: str = Query(min_length=SEARCH_MIN_CHARACTERS,
+                              max_length=SEARCH_MAX_CHARACTERS),
+               user: User = Depends(get_current_user),
+               db: Session = Depends(get_db)) -> list[User]:
+    users = search_users(db, user.id, q)
+    return users

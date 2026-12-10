@@ -2,10 +2,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
-from ..models import User
+from ..models import User, Block
 from ..core.exceptions import EmailAlreadyUsedError, UsernameAlreadyUsedError, \
     InvalidCredentialsError
 from ..core.security import hash_password, verify_password
+from ..core.constants import SEARCH_RESULTS_LIMIT
 
 
 def _is_email_used(db: Session, email: str) -> bool:
@@ -58,3 +59,20 @@ def authenticate_user(db: Session, email: str, pwd: str) -> User:
     if not user_found.is_active:
         raise InvalidCredentialsError
     return user_found
+
+
+def search_users(db: Session, requester_id: int, txt: str) -> list[User]:
+    stmt_user_ids_that_blocked_me = select(
+        Block.blocker_id).where(Block.blocked_id == requester_id
+        )
+
+    # 'not_in' accepts either a list or a statement.
+    stmt = select(User).where(
+        (User.username.icontains(txt, autoescape=True)) &
+        (User.id.not_in(stmt_user_ids_that_blocked_me)) &
+        (User.is_active) &
+        (User.id != requester_id)).limit(
+            SEARCH_RESULTS_LIMIT).order_by(
+            User.username)
+    found_users = db.execute(stmt).scalars().all()
+    return list(found_users)
