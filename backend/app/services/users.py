@@ -1,12 +1,16 @@
-from sqlalchemy import select
+from dataclasses import dataclass
+
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
-from ..models import User, Block
+from ..models import User, Block, Follow
 from ..core.exceptions import EmailAlreadyUsedError, UsernameAlreadyUsedError, \
-    InvalidCredentialsError
+    InvalidCredentialsError, UserNotFoundError
 from ..core.security import hash_password, verify_password
-from ..core.constants import SEARCH_RESULTS_LIMIT
+from ..core.constants import SEARCH_RESULTS_LIMIT, FOLLOW_PENDING_TXT, \
+    FOLLOW_ACCEPTED_TXT
+from ..core.enums import Relationship
 
 
 def _is_email_used(db: Session, email: str) -> bool:
@@ -76,3 +80,89 @@ def search_users(db: Session, requester_id: int, txt: str) -> list[User]:
             User.username)
     found_users = db.execute(stmt).scalars().all()
     return list(found_users)
+
+# User profile ---
+
+@dataclass
+class UserProfileData:
+    user: User
+    relationship: Relationship
+    followers_count: int | None = None
+    following_count: int | None = None
+
+
+def _get_relationship(db: Session,
+                      viewer_id: int,
+                      target_id: int) -> Relationship:
+    if viewer_id == target_id:
+        return Relationship.SELF
+    follow = db.get(Follow, (viewer_id, target_id))
+    if follow is not None:
+        if follow.status == FOLLOW_PENDING_TXT:
+            return Relationship.PENDING
+        return Relationship.FOLLOWING
+    if db.get(Block, (viewer_id, target_id)) is not None:
+        return Relationship.BLOCKED
+    return Relationship.NONE
+
+
+def _count_followers(db: Session, user_id: int) -> int:
+    stmt = select(func.count()).select_from(Follow).where(
+        (Follow.followed_id == user_id) &
+        (Follow.status == FOLLOW_ACCEPTED_TXT))
+    return db.execute(stmt).scalar_one()
+
+
+def _count_following(db: Session, user_id: int) -> int:
+    stmt = select(func.count()).select_from(Follow).where(
+        (Follow.follower_id == user_id) &
+        (Follow.status == FOLLOW_ACCEPTED_TXT)
+    )
+    return db.execute(stmt).scalar_one()
+
+
+def get_user_profile(db: Session,
+                     viewer_id: int,
+                     target_id: int) -> UserProfileData:
+    
+    target = db.get(User, target_id)
+    if target is None or not target.is_active:
+        raise UserNotFoundError(f"Target user '{target_id}' "
+                                "could not be found.")
+    if db.get(Block, (target_id, viewer_id)) is not None:
+        raise UserNotFoundError(f"Target user '{target_id}' "
+                                "could not be found.")
+    relationship = _get_relationship(db, viewer_id, target_id)
+    if relationship is Relationship.BLOCKED:
+        return UserProfileData(target, relationship)
+    if (relationship is Relationship.SELF or
+        relationship is Relationship.FOLLOWING or
+        not target.is_private):
+        return UserProfileData(target, relationship,
+                               _count_followers(db, target.id),
+                               _count_following(db, target.id))
+    return UserProfileData(target, relationship)
+
+
+def update_profile(db: Session, user_id: int,
+                   username: str | None,
+                   avatar_url: str | None,
+                   ) -> User:
+    user = db.get(User, user_id)
+    if user is None:
+        raise UserNotFoundError("User not found.")
+    if username is not None and username != user.username:
+        if _is_username_used(db, username):
+            raise UsernameAlreadyUsedError(f"Name '{username}' "
+                                           "is already used.")
+        user.username = username
+    if avatar_url is not None:
+        user.avatar_url = avatar_url
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise UsernameAlreadyUsedError(f"New name "
+                                       "is already used.")
+    db.refresh(user)
+    return user
