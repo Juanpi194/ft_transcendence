@@ -2,10 +2,10 @@ import pytest
 from sqlalchemy.orm import Session
 
 from app.services.follows import follow_user
-from app.services.blocks import block_user
+from app.services.blocks import block_user, unblock_user, get_blocked_users
 from app.core.exceptions import SelfBlockError, UserNotFoundError, \
-    AlreadyBlockedError
-from app.models import Follow
+    AlreadyBlockedError, NotBlockedError
+from app.models import Follow, Block
 from tests.helpers import create_user
 
 
@@ -91,3 +91,32 @@ def test_already_blocked_error(db: Session) -> None:
     block_user(db, user_1.id, user_2.id)
     with pytest.raises(AlreadyBlockedError):
         block_user(db, user_1.id, user_2.id)
+
+
+def test_unblock_user(db: Session) -> None:
+    blocker = create_user(db, "user_1")
+    blocked = create_user(db, "user_2")
+    block_user(db, blocker.id, blocked.id)
+    unblock_user(db, blocker.id, blocked.id)
+    assert db.get(Block, (blocker.id, blocked.id)) is None, \
+        f"Block from '{blocker.id}' to '{blocked.id}' should not exist."
+    assert len(get_blocked_users(db, blocker.id)) == 0, \
+        f"User '{blocker.id}' blocked list should be empty."
+
+
+def test_not_blocked_error(db: Session) -> None:
+    blocker = create_user(db, "user_1")
+    blocked = create_user(db, "user_2")
+    with pytest.raises(NotBlockedError):
+        unblock_user(db, blocker.id, blocked.id)
+
+
+def test_get_blocked_users(db: Session) -> None:
+    blocker = create_user(db, "user_1")
+    blocked = create_user(db, "user_2")
+    block_user(db, blocker.id, blocked.id)
+    blocked_users = get_blocked_users(db, blocker.id)
+    assert (len(blocked_users) == 1 and
+            blocked_users[0].id == blocked.id), \
+        f"User '{blocker.id}'s blocked users list should have " \
+        f"'{blocked.id}' and only that one."
