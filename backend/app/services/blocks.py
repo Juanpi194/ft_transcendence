@@ -1,8 +1,9 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 
 from ..models import Block, User, Follow
-from ..core.exceptions import UserNotFoundError, SelfBlockError, AlreadyBlockedError
+from ..core.exceptions import UserNotFoundError, SelfBlockError, AlreadyBlockedError, \
+    NotBlockedError
 
 
 def block_user(db: Session, blocker_id: int, blocked_id: int) -> Block:
@@ -31,3 +32,24 @@ def block_user(db: Session, blocker_id: int, blocked_id: int) -> Block:
     db.commit()
     db.refresh(block)
     return block
+
+
+def unblock_user(db: Session, blocker_id: int, blocked_id: int) -> None:
+    block = db.get(Block, (blocker_id, blocked_id))
+    if block is None:
+        raise NotBlockedError(f"User '{blocker_id}' did not block "
+                              f"user '{blocked_id}'.")
+
+    db.delete(block)
+    db.commit()
+
+
+def get_blocked_users(db: Session, user_id: int) -> list[User]:
+    if db.get(User, user_id) is None:
+        raise UserNotFoundError(f"User '{user_id}' not found.")
+
+    stmt = select(User).join(Block, Block.blocked_id == User.id).where(
+        Block.blocker_id == user_id
+    )
+    blocked_users = db.execute(stmt).scalars().all()
+    return list(blocked_users)

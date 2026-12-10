@@ -2,7 +2,7 @@ from .exceptions import AccountAlreadyPrivateError, AccountAlreadyPublicError, \
     AlreadyBlockedError, AlreadyFollowingError, AuthError, \
     BlockedError, EmailAlreadyUsedError, ExpiredTokenError, \
     FollowAlreadyAcceptedError, FollowRequestNotFoundError, \
-    InvalidCredentialsError, InvalidTokenError, NotFollowingError, \
+    InvalidCredentialsError, InvalidTokenError, NotFollowingError, NotBlockedError, \
     SelfBlockError, SelfFollowError, SocialError, TokenError, UsernameAlreadyUsedError, \
     UserNotFoundError
 
@@ -15,6 +15,7 @@ ERR_CODES: dict[type[Exception], int] = {
     BlockedError: 403,
     FollowRequestNotFoundError: 404,
     NotFollowingError: 404,
+    NotBlockedError: 404,
     UserNotFoundError: 404,
     AccountAlreadyPublicError: 409,
     AccountAlreadyPrivateError: 409,
