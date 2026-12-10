@@ -5,7 +5,9 @@ from pydantic import BaseModel, EmailStr, Field, field_validator, \
 
 from .core.constants import USERNAME_MIN_LEN, USERNAME_MAX_LEN, \
     PASSWORD_MIN_LEN, PASSWORD_MAX_LEN, \
-    PASSWORD_REQUIRES_NUMBER, PASSWORD_REQUIRES_SYMBOL
+    PASSWORD_REQUIRES_NUMBER, PASSWORD_REQUIRES_SYMBOL, \
+    URL_MAX_LEN
+from .core.enums import Relationship
 
 
 def _str_has_number(s: str) -> bool:
@@ -38,6 +40,8 @@ class UserCreate(BaseModel):
             raise ValueError("Password requires at least one symbol.")
         return pwd
 
+    # TODO: Name validation (Spaces checks for example)
+
 
 class UserResponse(BaseModel):
     id: int
@@ -47,11 +51,34 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class UserUpdate(BaseModel):
+    username: str | None = Field(
+        None,
+        min_length=USERNAME_MIN_LEN,
+        max_length=USERNAME_MAX_LEN
+        )
+    avatar_url: str | None = Field(
+        None, max_length=URL_MAX_LEN
+        )
+
+    # TODO: Name validation (Spaces checks for example)
+
+
 class UserSummary(BaseModel):
     id: int
     username: str
     avatar_url: str | None
     model_config = ConfigDict(from_attributes=True)
+
+
+class UserProfile(BaseModel):
+    id: int
+    username: str
+    avatar_url: str | None
+    is_private: bool
+    relationship: Relationship
+    followers_count: int | None = None
+    following_count: int | None = None
 
 
 class LoginRequest(BaseModel):
