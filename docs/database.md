@@ -63,6 +63,37 @@ Reglas que garantiza la base de datos:
 
 Esta tabla la usará también el chat.
 
+### `matches`
+
+Guarda **cada partida** de ajedrez o de parchís. Los movimientos de una partida en curso viven en memoria en el servidor; aquí queda quién jugó, cuándo y cómo acabó, que es de donde salen el historial y las estadísticas.
+
+- `id`: clave primaria.
+- `game`: `chess` o `parchis` (`match_game_values`). Los textos están en `core/constants.py` (`GAME_CHESS` y `GAME_PARCHIS`).
+- `status`: `waiting`, `in_progress`, `finished` o `aborted` (`match_status_values`). Por defecto `waiting`.
+- `created_at`: cuándo se creó, con `now()`.
+- `started_at` y `finished_at`: vacíos hasta que la partida empieza y termina. Los rellena el código.
+
+### `match_players`
+
+Guarda **los asientos de cada partida**. En ajedrez, el asiento 0 es blancas y el 1 negras. En parchís cada asiento es un color, y una partida tiene de 2 a 4 asientos.
+
+- `match_id`: la partida (clave foránea a `matches.id`).
+- `seat`: el asiento, de 0 a 3 (`match_player_seat_range`).
+- `user_id`: el jugador (clave foránea a `users.id`). Vale `NULL` si el asiento es de la IA, o si la cuenta se borró.
+- `is_ai`: si el asiento lo juega la IA. Falso por defecto.
+- `placement`: puesto final, empezando en 1 (ganador). En un empate, los jugadores comparten puesto. Vacío mientras se juega.
+
+Reglas que garantiza la base de datos:
+
+- Un asiento no se puede ocupar dos veces (clave primaria compuesta `match_id` + `seat`).
+- Un usuario no puede ocupar dos asientos de la misma partida (`uq_match_players_user`).
+- Un asiento de la IA no tiene usuario (`match_player_ai_has_no_user`).
+- `placement` es 1 o mayor (`match_player_placement_positive`).
+- Si se borra una partida, se borran sus asientos (`ON DELETE CASCADE`).
+- Si se borra un usuario, su asiento **se queda** con `user_id = NULL` (`ON DELETE SET NULL`), para no romper el historial de los demás jugadores.
+
+Lo que **no** garantiza el esquema y tendrá que comprobar el código: que el ajedrez tenga exactamente 2 asientos y el parchís de 2 a 4 (`CHESS_PLAYERS`, `PARCHIS_MIN_PLAYERS` y `PARCHIS_MAX_PLAYERS` en `core/constants.py`), y que los asientos sean consecutivos.
+
 ## Convenciones comunes
 
 - Las columnas que apuntan a otra tabla acaban en `_id`.
@@ -130,4 +161,5 @@ Normas:
 
 ## Pendiente y futuro
 
+- **Partidas:** los servicios para crear partidas, ocupar asientos y cerrarlas con su resultado. Las reglas de cada juego irán en `backend/app/games/` (`chess/` y `parchis/`), sin base de datos.
 - **Chat:** conversaciones privadas y grupos, mensajes con estado de lectura, edición y borrado. El diseño de las tablas (conversaciones, participantes y mensajes) está pendiente.

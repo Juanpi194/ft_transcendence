@@ -58,5 +58,5 @@ uv run python -m pytest -v -s
 ## Estructura
 
 - `tests/conftest.py`: el fixture `db`, que prepara las tablas y las borra al terminar.
-- `tests/helpers.py`: funciones para crear datos de prueba (`create_user`, `create_block`, `create_friendship`).
-- Un archivo `test_*.py` por cada servicio de `app/services/`.
+- `tests/helpers.py`: funciones para crear datos de prueba (`create_user`, `create_block`, `create_friendship`, `create_match`).
+- Un archivo `test_*.py` por cada servicio de `app/services/`. `test_matches.py` comprueba de momento las restricciones de las tablas de partidas, porque todavía no tienen servicio.
