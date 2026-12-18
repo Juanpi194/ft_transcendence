@@ -2,10 +2,6 @@ class SocialError(Exception):
     pass
 
 
-class SelfFollowError(SocialError):
-    pass
-
-
 class UserNotFoundError(SocialError):
     pass
 
@@ -14,27 +10,23 @@ class BlockedError(SocialError):
     pass
 
 
-class AlreadyFollowingError(SocialError):
+class SelfFriendRequestError(SocialError):
     pass
 
 
-class NotFollowingError(SocialError):
+class FriendRequestAlreadySentError(SocialError):
     pass
 
 
-class FollowRequestNotFoundError(SocialError):
+class FriendRequestNotFoundError(SocialError):
     pass
 
 
-class FollowAlreadyAcceptedError(SocialError):
+class AlreadyFriendsError(SocialError):
     pass
 
 
-class AccountAlreadyPublicError(SocialError):
-    pass
-
-
-class AccountAlreadyPrivateError(SocialError):
+class NotFriendsError(SocialError):
     pass
 
 

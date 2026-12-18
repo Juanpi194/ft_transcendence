@@ -1,16 +1,16 @@
 from sqlalchemy.orm import Session
 
-from app.models import User, Block
+from app.models import User, Block, Friendship
+from app.core.constants import FRIENDSHIP_ACCEPTED_TXT
 
 
-def create_user(db: Session, username: str, is_private: bool = False) -> User:
+def create_user(db: Session, username: str) -> User:
     """
     Creates a user for the database. It does add it and commit it.
     """
     user = User(username=username,
                 email=f"{username}@test.com",
-                hashed_password="default_password",
-                is_private=is_private)
+                hashed_password="default_password")
     db.add(user)
     db.commit()
     return user
@@ -25,3 +25,16 @@ def create_block(db: Session, blocker: User, blocked: User) -> Block:
     db.add(block)
     db.commit()
     return block
+
+
+def create_friendship(db: Session, requester: User, addressee: User,
+                      status: str = FRIENDSHIP_ACCEPTED_TXT) -> Friendship:
+    """
+    Creates a friendship row for the database. It does add it and commit it.
+    """
+    friendship = Friendship(requester_id=requester.id,
+                            addressee_id=addressee.id,
+                            status=status)
+    db.add(friendship)
+    db.commit()
+    return friendship
