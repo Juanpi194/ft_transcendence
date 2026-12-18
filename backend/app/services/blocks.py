@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import delete
 
-from ..models import Block, User, Follow
+from ..models import Block, User, Friendship
 from ..core.exceptions import UserNotFoundError, SelfBlockError, AlreadyBlockedError
 
 
@@ -21,11 +21,12 @@ def block_user(db: Session, blocker_id: int, blocked_id: int) -> Block:
 
     # At this point the block is acceptable
     block = Block(blocker_id=blocker_id, blocked_id=blocked_id)
-    db.execute(delete(Follow).where(
-        ((Follow.follower_id == blocker_id) &
-         (Follow.followed_id == blocked_id)) |
-        ((Follow.follower_id == blocked_id) &
-         (Follow.followed_id == blocker_id))
+    # Friendships and pending requests between both users disappear.
+    db.execute(delete(Friendship).where(
+        ((Friendship.requester_id == blocker_id) &
+         (Friendship.addressee_id == blocked_id)) |
+        ((Friendship.requester_id == blocked_id) &
+         (Friendship.addressee_id == blocker_id))
     ))
     db.add(block)
     db.commit()
