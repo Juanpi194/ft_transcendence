@@ -181,3 +181,12 @@ class Board:
                 or self._slide_attack(row, col, BISHOP_DIRECTIONS, diagonal)
                 or self._step_attack(row, col, pawn_steps, pawn))
 
+    def _find_king(self, white : bool) -> tuple[int, int]:
+        for i in range(8):
+            for j in range(8):
+                if self.squares[i][j] == "K" and white : return i, j
+                if self.squares[i][j] == "k" and not white : return i, j
+
+    def in_check(self, by_white : bool) -> bool:
+        pass
+
