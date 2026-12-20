@@ -1,17 +1,40 @@
 import './App.css'
-import { Tweet } from './components/Tweet.tsx'
+
+type Game = {
+	name: string
+	players: string
+	description: string
+}
+
+const GAMES: Game[] = [
+	{
+		name: "Ajedrez",
+		players: "2 jugadores",
+		description: "Contra otro estudiante o contra la IA.",
+	},
+	{
+		name: "Parchís",
+		players: "De 2 a 4 jugadores",
+		description: "Una ficha por coalición.",
+	},
+]
 
 function App() {
-  return (
-	<main>
-		<h1 style={{textAlign: "center"}}>Feed</h1>
-		<Tweet author="edu" text="Mi tweet" includePics={false} likes={0} likedByMe={false} />
-		<Tweet author="edu" text="Mi tweet" includePics={false} likes={3} likedByMe={false} />
-		<Tweet author="edu" text="Mi tweet" includePics={false} likes={5} likedByMe={true} />
-		<Tweet author="edu" text="Mi tweet" includePics={false} likes={1} likedByMe={true} />
-		<Tweet author="edu" text="Mi tweet" includePics={false} likes={42} likedByMe={false} />
-	</main>
-  )
+	return (
+		<main className="home">
+			<h1>42 Games</h1>
+			<ul className="game-list">
+				{GAMES.map((game) => (
+					<li key={game.name} className="game-card">
+						<h2>{game.name}</h2>
+						<p className="game-players">{game.players}</p>
+						<p>{game.description}</p>
+						<span className="game-status">Próximamente</span>
+					</li>
+				))}
+			</ul>
+		</main>
+	)
 }
 
 export default App
