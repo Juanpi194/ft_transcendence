@@ -38,6 +38,35 @@ class AlreadyBlockedError(SocialError):
     pass
 
 
+class MatchError(Exception):
+    pass
+
+
+class MatchNotFoundError(MatchError):
+    pass
+
+
+class MatchNotJoinableError(MatchError):
+    """The match is not waiting for players, or it is of another game."""
+    pass
+
+
+class AlreadyInMatchError(MatchError):
+    pass
+
+
+class NotInMatchError(MatchError):
+    pass
+
+
+class MatchNotInProgressError(MatchError):
+    pass
+
+
+class NotYourTurnError(MatchError):
+    pass
+
+
 class AuthError(Exception):
     pass
 
