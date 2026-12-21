@@ -32,6 +32,8 @@ class Board:
             ["R", "N", "B", "Q", "K", "B", "N", "R"],
         ]
         self.castling = {"K", "Q", "k", "q"}
+        # Square a pawn just skipped with a double step: it can be captured there.
+        self.en_passant: tuple[int, int] | None = None
 
     def __str__(self) -> str:
         lines = []
@@ -58,6 +60,13 @@ class Board:
         from_row, from_column = self._square_to_position(move[0:2])
         to_row, to_column = self._square_to_position(move[2:4])
         if piece != ".":
+            if piece.lower() == "p" and (to_row, to_column) == self.en_passant:
+                self.squares[from_row][to_column] = EMPTY
+            self.en_passant = None
+            if piece.lower() == "p" and abs(to_row - from_row) == 2:
+                self.en_passant = ((from_row + to_row) // 2, from_column)
+            if len(move) == 5:
+                piece = move[4].upper() if piece.isupper() else move[4]
             self.squares[to_row][to_column] = piece
             self.squares[from_row][from_column] = "."
             if piece.lower() == "k":
@@ -154,8 +163,12 @@ class Board:
 
         for column_step in (-1, 1):
             to_column = column + column_step
-            if self._is_inside(one_ahead, to_column) and \
-                    self._is_enemy(piece, self.squares[one_ahead][to_column]):
+            if not self._is_inside(one_ahead, to_column):
+                continue
+            if self._is_enemy(piece, self.squares[one_ahead][to_column]):
+                positions.append((one_ahead, to_column))
+            elif (one_ahead, to_column) == self.en_passant and \
+                    self._is_enemy(piece, self.squares[row][to_column]):
                 positions.append((one_ahead, to_column))
         return positions
 
