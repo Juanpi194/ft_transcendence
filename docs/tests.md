@@ -59,4 +59,27 @@ uv run python -m pytest -v -s
 
 - `tests/conftest.py`: el fixture `db`, que prepara las tablas y las borra al terminar.
 - `tests/helpers.py`: funciones para crear datos de prueba (`create_user`, `create_block`, `create_friendship`, `create_match`).
-- Un archivo `test_*.py` por cada servicio de `app/services/`. `test_matches.py` comprueba de momento las restricciones de las tablas de partidas, porque todavía no tienen servicio.
+- Un archivo `test_*.py` por cada servicio de `app/services/`. `test_matches.py` comprueba de momento las restricciones de las tablas de partidas (`matches`, `match_players` y `match_moves`), porque todavía no tienen servicio.
+- `test_chess_*.py`: el motor de ajedrez (`app/games/chess/`). Ver abajo.
+
+## Tests del ajedrez
+
+El motor de ajedrez es Python puro: sus tests **no usan la base de datos**, así que no hace falta levantar Docker. Aun así, hay que exportar las variables del comando de arriba, porque `conftest.py` importa la configuración de la app y esta las exige.
+
+```bash
+uv run python -m pytest -v tests/test_chess_*.py
+```
+
+| Archivo | Qué comprueba |
+|---|---|
+| `test_chess_board.py` | Que el tablero se crea. |
+| `test_chess_moves.py` | Los movimientos de cada pieza, sin mirar jaques (`moves_from`). |
+| `test_chess_attacks.py` | Qué casillas ataca cada bando (`is_attacked`). |
+| `test_chess_legal_moves.py` | Clavadas, jaques y movimientos del rey (`legal_moves_from`). |
+| `test_chess_castling.py` | El enroque y cuándo se pierde el derecho. |
+| `test_chess_en_passant.py` | La captura al paso. |
+| `test_chess_game_end.py` | Jaque mate y ahogado. |
+| `test_chess_game.py` | `Game`: turnos, movimientos rechazados, coronación y resultado. |
+| `test_chess_perft.py` | Cuenta todas las posiciones a N movimientos y las compara con valores publicados. Si falla, algún movimiento se genera mal. |
+
+`test_chess_attacks.py` tiene los helpers `empty_board()` y `place(board, square, piece)`, que importan los demás para montar posiciones a mano.

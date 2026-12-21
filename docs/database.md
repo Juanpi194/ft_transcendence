@@ -13,6 +13,64 @@ docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 
 Dentro de `psql`, `\dt` lista las tablas y `\d nombre_tabla` describe una. Más detalles de Docker en `docs/docker.md`.
 
+## Mapa de las tablas
+
+Hay dos grupos de tablas, que solo se tocan a través de `users`:
+
+- **Social:** `users`, `friendships` y `blocks`.
+- **Partidas:** `matches`, `match_players` y `match_moves`.
+
+```mermaid
+erDiagram
+    users ||--o{ friendships : "requester_id / addressee_id"
+    users ||--o{ blocks : "blocker_id / blocked_id"
+    users |o--o{ match_players : "user_id (NULL = IA o cuenta borrada)"
+    matches ||--|{ match_players : "match_id"
+    matches ||--o{ match_moves : "match_id"
+
+    users {
+        int id PK
+        string username UK
+        string email UK
+    }
+    friendships {
+        int requester_id FK
+        int addressee_id FK
+        string status
+    }
+    blocks {
+        int blocker_id PK,FK
+        int blocked_id PK,FK
+    }
+    matches {
+        int id PK
+        string game
+        string status
+    }
+    match_players {
+        int match_id PK,FK
+        int seat PK
+        int user_id FK
+        bool is_ai
+        int placement
+    }
+    match_moves {
+        int match_id PK,FK
+        int ply PK
+        string move
+    }
+```
+
+Cómo leerlo: cada caja es una tabla (solo con sus columnas clave; el detalle está más abajo). `PK` es la clave primaria, `FK` una clave foránea y `UK` un valor único. Las líneas dicen cuántas filas de una tabla corresponden a cada fila de la otra: por ejemplo, una partida (`matches`) tiene uno o más asientos (`match_players`) y cero o más movimientos (`match_moves`).
+
+Una partida de ajedrez guardada se ve así:
+
+- En `matches`, una fila: la partida 7, `chess`, `in_progress`.
+- En `match_players`, dos filas: asiento 0 (blancas) para el usuario 3 y asiento 1 (negras) para el usuario 5.
+- En `match_moves`, una fila por movimiento: `(7, 1, e2e4)`, `(7, 2, e7e5)`, `(7, 3, g1f3)`...
+
+El tablero **no se guarda**: se reconstruye aplicando los movimientos en orden con `Game.from_moves(...)` (`backend/app/games/chess/game.py`).
+
 ## Tablas
 
 ### `users`
@@ -65,7 +123,7 @@ Esta tabla la usará también el chat.
 
 ### `matches`
 
-Guarda **cada partida** de ajedrez o de parchís. Los movimientos de una partida en curso viven en memoria en el servidor; aquí queda quién jugó, cuándo y cómo acabó, que es de donde salen el historial y las estadísticas.
+Guarda **cada partida** de ajedrez o de parchís: a qué juego es, en qué estado está y cuándo empezó y acabó. Junto con `match_players` (quién jugó y en qué puesto quedó) es de donde salen el historial y las estadísticas. Los movimientos están en `match_moves`.
 
 - `id`: clave primaria.
 - `game`: `chess` o `parchis` (`match_game_values`). Los textos están en `core/constants.py` (`GAME_CHESS` y `GAME_PARCHIS`).
@@ -94,6 +152,25 @@ Reglas que garantiza la base de datos:
 
 Lo que **no** garantiza el esquema y tendrá que comprobar el código: que el ajedrez tenga exactamente 2 asientos y el parchís de 2 a 4 (`CHESS_PLAYERS`, `PARCHIS_MIN_PLAYERS` y `PARCHIS_MAX_PLAYERS` en `core/constants.py`), y que los asientos sean consecutivos.
 
+### `match_moves`
+
+Guarda **los movimientos de cada partida**, una fila por movimiento. Es la fuente de verdad de la partida: con la lista ordenada por `ply` se reconstruye el tablero. Cada movimiento se guarda **en cuanto se juega**, no al final de la partida, para que una partida en curso sobreviva a un reinicio del servidor y un jugador que recarga la página pueda volver a ella.
+
+- `match_id`: la partida (clave foránea a `matches.id`).
+- `ply`: el número de movimiento dentro de la partida, empezando en 1. En ajedrez, los impares son de las blancas y los pares de las negras.
+- `move`: el movimiento en notación UCI: casilla de origen y de destino (`e2e4`), más la pieza en una coronación (`e7e8q`). Como mucho 5 letras (`CHESS_MOVE_MAX_LEN` en `core/constants.py`).
+- `created_at`: cuándo se jugó, con `now()`.
+
+Reglas que garantiza la base de datos:
+
+- Una partida no puede tener dos movimientos con el mismo número (clave primaria compuesta `match_id` + `ply`). Si llegan dos movimientos a la vez (un doble clic, dos pestañas), solo entra uno y el otro falla.
+- `ply` es 1 o mayor (`match_move_ply_positive`).
+- Si se borra una partida, se borran sus movimientos (`ON DELETE CASCADE`).
+
+Lo que **no** garantiza el esquema y tendrá que comprobar el código: que el movimiento sea legal, que lo haga el jugador al que le toca y que los `ply` sean consecutivos. De lo primero se encarga `Game.play()` (ver `docs/chess.md`).
+
+El parchís todavía no usa esta tabla: su formato de movimiento, y si hace falta guardar también quién mueve (allí el turno no se deduce de `ply`), está por decidir.
+
 ## Convenciones comunes
 
 - Las columnas que apuntan a otra tabla acaban en `_id`.
@@ -111,6 +188,8 @@ Estas reglas **no las impone el esquema**: tiene que cumplirlas el código del b
 4. **Eliminar a un amigo.** Lo puede hacer cualquiera de los dos y borra la fila.
 5. **Bloquear.** Al bloquear a alguien se borra la fila entre ambos (amistad o solicitud pendiente), y todo debe hacerse en **una sola transacción**.
 6. **Amigos.** Solo cuentan las filas con `status = accepted`, en las dos direcciones. Una solicitud pendiente no es una amistad.
+
+7. **Jugar un movimiento de ajedrez.** Cargar los movimientos de la partida ordenados por `ply`, reconstruirla con `Game.from_moves(...)`, comprobar que el usuario ocupa el asiento al que le toca, validar con `game.play(move)` y solo entonces insertar la fila con `ply = número de movimientos + 1`. Si la partida termina (`game.result()`), en el **mismo commit** se cierra la partida (`status`, `finished_at`) y se rellena el `placement` de cada asiento.
 
 ## Servicios
 
@@ -161,5 +240,5 @@ Normas:
 
 ## Pendiente y futuro
 
-- **Partidas:** los servicios para crear partidas, ocupar asientos y cerrarlas con su resultado. Las reglas de cada juego irán en `backend/app/games/` (`chess/` y `parchis/`), sin base de datos.
+- **Partidas:** los servicios para crear partidas, ocupar asientos, guardar movimientos y cerrarlas con su resultado. Las reglas del ajedrez ya están en `backend/app/games/chess/` (`Board` y `Game`), sin base de datos; las del parchís irán en `backend/app/games/parchis/`.
 - **Chat:** conversaciones privadas y grupos, mensajes con estado de lectura, edición y borrado. El diseño de las tablas (conversaciones, participantes y mensajes) está pendiente.

@@ -43,3 +43,7 @@ MATCH_ABORTED_TXT = "aborted"
 MATCH_STATUSES = (MATCH_WAITING_TXT, MATCH_IN_PROGRESS_TXT,
                   MATCH_FINISHED_TXT, MATCH_ABORTED_TXT)
 MATCH_STATUS_MAX_LEN = max(len(status) for status in MATCH_STATUSES)
+
+## MATCH MOVES
+# Longest chess move in UCI notation: "e7e8q".
+CHESS_MOVE_MAX_LEN = 5

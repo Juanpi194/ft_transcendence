@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Match, MatchPlayer
+from app.models import Match, MatchPlayer, MatchMove
 from app.core.constants import GAME_CHESS, GAME_PARCHIS, MATCH_WAITING_TXT, \
     MAX_SEATS
 from tests.helpers import create_user, create_match
@@ -105,3 +105,40 @@ def test_deleted_user_keeps_match(db: Session) -> None:
         "The seat should stay, without user, after deleting the account."
     assert db.get(MatchPlayer, (match.id, 1)) is not None, \
         "The other player's seat should not be affected."
+
+
+def test_moves_are_saved_in_order(db: Session) -> None:
+    match = create_match(db, GAME_CHESS)
+    for ply, move in enumerate(["e2e4", "e7e5", "g1f3"], start=1):
+        db.add(MatchMove(match_id=match.id, ply=ply, move=move))
+    db.commit()
+    moves = [row.move for row in db.query(MatchMove)
+             .filter_by(match_id=match.id).order_by(MatchMove.ply)]
+    assert moves == ["e2e4", "e7e5", "g1f3"]
+
+
+def test_same_ply_twice_error(db: Session) -> None:
+    match = create_match(db, GAME_CHESS)
+    db.add(MatchMove(match_id=match.id, ply=1, move="e2e4"))
+    db.commit()
+    _add_and_expect_error(db, MatchMove(match_id=match.id, ply=1,
+                                        move="d2d4"))
+
+
+def test_ply_zero_error(db: Session) -> None:
+    match = create_match(db, GAME_CHESS)
+    _add_and_expect_error(db, MatchMove(match_id=match.id, ply=0,
+                                        move="e2e4"))
+
+
+def test_move_of_unknown_match_error(db: Session) -> None:
+    _add_and_expect_error(db, MatchMove(match_id=999, ply=1, move="e2e4"))
+
+
+def test_deleting_match_deletes_its_moves(db: Session) -> None:
+    match = create_match(db, GAME_CHESS)
+    db.add(MatchMove(match_id=match.id, ply=1, move="e2e4"))
+    db.commit()
+    db.delete(match)
+    db.commit()
+    assert db.query(MatchMove).count() == 0

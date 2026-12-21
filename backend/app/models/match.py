@@ -7,7 +7,7 @@ from sqlalchemy import Column, Integer, String, Boolean, DateTime, \
 
 from ..database import Base
 from ..core.constants import GAMES, GAME_MAX_LEN, MATCH_STATUSES, \
-    MATCH_STATUS_MAX_LEN, MATCH_WAITING_TXT, MAX_SEATS
+    MATCH_STATUS_MAX_LEN, MATCH_WAITING_TXT, MAX_SEATS, CHESS_MOVE_MAX_LEN
 
 
 def _sql_values(values: tuple[str, ...]) -> str:
@@ -16,8 +16,8 @@ def _sql_values(values: tuple[str, ...]) -> str:
 
 class Match(Base):
     """
-    One game of chess or parchís. The moves live in memory while it is
-    being played; this table keeps who played and how it ended.
+    One game of chess or parchís: what game it is, its state and when it
+    started and ended. Its moves are in match_moves.
     """
     __tablename__ = "matches"
 
@@ -64,4 +64,24 @@ class MatchPlayer(Base):
                         name="match_player_ai_has_no_user"),
         UniqueConstraint("match_id", "user_id",
                          name="uq_match_players_user"),
+    )
+
+
+class MatchMove(Base):
+    """
+    One move of a match, saved as soon as it is played. The list of moves
+    of a match, ordered by ply, is enough to rebuild the board.
+    """
+    __tablename__ = "match_moves"
+
+    match_id = Column(Integer, ForeignKey("matches.id", ondelete="CASCADE"),
+                      primary_key=True)
+    # 1 for the first move of the match, 2 for the second...
+    ply = Column(Integer, primary_key=True)
+    # UCI notation: "e2e4", or "e7e8q" for a promotion.
+    move = Column(String(CHESS_MOVE_MAX_LEN), nullable=False)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+
+    __table_args__ = (
+        CheckConstraint("ply >= 1", name="match_move_ply_positive"),
     )
