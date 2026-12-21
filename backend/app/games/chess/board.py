@@ -8,6 +8,16 @@ ROOK_DIRECTIONS = [(-1, 0), (1, 0), (0, -1), (0, 1)]
 BISHOP_DIRECTIONS = [(-1, -1), (-1, 1), (1, -1), (1, 1)]
 KING_STEPS = ROOK_DIRECTIONS + BISHOP_DIRECTIONS
 
+# right: (king from, king to, rook from, rook to, must be empty, must not be attacked)
+CASTLINGS = {
+    "K": ("e1", "g1", "h1", "f1", ("f1", "g1"), ("e1", "f1", "g1")),
+    "Q": ("e1", "c1", "a1", "d1", ("b1", "c1", "d1"), ("e1", "d1", "c1")),
+    "k": ("e8", "g8", "h8", "f8", ("f8", "g8"), ("e8", "f8", "g8")),
+    "q": ("e8", "c8", "a8", "d8", ("b8", "c8", "d8"), ("e8", "d8", "c8")),
+}
+# Moving from or to one of these squares loses these castling rights.
+CASTLING_SQUARES = {"e1": "KQ", "h1": "K", "a1": "Q", "e8": "kq", "h8": "k", "a8": "q"}
+
 
 class Board:
     def __init__(self) -> None:
@@ -21,6 +31,7 @@ class Board:
             ["P", "P", "P", "P", "P", "P", "P", "P"],
             ["R", "N", "B", "Q", "K", "B", "N", "R"],
         ]
+        self.castling = {"K", "Q", "k", "q"}
 
     def __str__(self) -> str:
         lines = []
@@ -49,6 +60,12 @@ class Board:
         if piece != ".":
             self.squares[to_row][to_column] = piece
             self.squares[from_row][from_column] = "."
+            if piece.lower() == "k":
+                for king_from, king_to, rook_from, rook_to, _, _ in CASTLINGS.values():
+                    if move[0:4] == king_from + king_to:
+                        self.apply_move(rook_from + rook_to)
+            for square in (move[0:2], move[2:4]):
+                self.castling -= set(CASTLING_SQUARES.get(square, ""))
 
     def apply_moves(self, moves: list[str]) -> None:
         for move in moves:
@@ -64,6 +81,7 @@ class Board:
             positions = self._step_moves(row, column, KNIGHT_JUMPS)
         elif kind == "k":
             positions = self._step_moves(row, column, KING_STEPS)
+            positions += self._castling_moves(row, column)
         elif kind == "r":
             positions = self._slide_moves(row, column, ROOK_DIRECTIONS)
         elif kind == "b":
@@ -141,6 +159,24 @@ class Board:
                 positions.append((one_ahead, to_column))
         return positions
 
+    def _castling_moves(self, row: int, column: int) -> list[tuple[int, int]]:
+        white = self._is_white(self.squares[row][column])
+        rook = "R" if white else "r"
+        positions = []
+        for right, (king_from, king_to, rook_from, _, empty, safe) in CASTLINGS.items():
+            if right not in self.castling or right.isupper() != white:
+                continue
+            if self._position_to_square(row, column) != king_from:
+                continue
+            if self.piece_at(rook_from) != rook:
+                continue
+            if any(self.piece_at(square) != EMPTY for square in empty):
+                continue
+            if any(self.is_attacked(square, not white) for square in safe):
+                continue
+            positions.append(self._square_to_position(king_to))
+        return positions
+
     def _step_attack(self, row: int, column: int,
                     steps: list[tuple[int, int]],
                     attackers: tuple[str, ...]) -> bool:
@@ -206,5 +242,19 @@ class Board:
             if not board.in_check(white):
                 moves.append(destination)
         return moves
-        
 
+    def has_legal_moves(self, white: bool) -> bool:
+        for row in range(8):
+            for column in range(8):
+                piece = self.squares[row][column]
+                if piece == EMPTY or self._is_white(piece) != white:
+                    continue
+                if self.legal_moves_from(self._position_to_square(row, column)):
+                    return True
+        return False
+
+    def is_checkmate(self, white: bool) -> bool:
+        return self.in_check(white) and not self.has_legal_moves(white)
+
+    def is_stalemate(self, white: bool) -> bool:
+        return not self.in_check(white) and not self.has_legal_moves(white)
