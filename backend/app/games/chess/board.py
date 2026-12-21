@@ -1,3 +1,5 @@
+import copy
+
 EMPTY = "."
 
 KNIGHT_JUMPS = [(-2, -1), (-2, 1), (-1, -2), (-1, 2),
@@ -187,6 +189,22 @@ class Board:
                 if self.squares[i][j] == "K" and white : return i, j
                 if self.squares[i][j] == "k" and not white : return i, j
 
-    def in_check(self, by_white : bool) -> bool:
-        pass
+    def in_check(self, white: bool) -> bool:
+        row, column = self._find_king(white)
+        square = self._position_to_square(row, column)
+        return self.is_attacked(square, not white)
+
+    def legal_moves_from(self, square : str) -> list[str]:
+        piece = self.piece_at(square)
+        moves = []
+        if piece == EMPTY:
+            return moves
+        white = self._is_white(piece)
+        for destination in self.moves_from(square):
+            board = copy.deepcopy(self)
+            board.apply_move(square + destination)
+            if not board.in_check(white):
+                moves.append(destination)
+        return moves
+        
 
