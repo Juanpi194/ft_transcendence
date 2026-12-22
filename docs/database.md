@@ -111,15 +111,18 @@ Estas reglas **no las impone el esquema**: tiene que cumplirlas el código del b
 4. **Eliminar a un amigo.** Lo puede hacer cualquiera de los dos y borra la fila.
 5. **Bloquear.** Al bloquear a alguien se borra la fila entre ambos (amistad o solicitud pendiente), y todo debe hacerse en **una sola transacción**.
 6. **Amigos.** Solo cuentan las filas con `status = accepted`, en las dos direcciones. Una solicitud pendiente no es una amistad.
+7. **Ver el perfil de otro usuario.** Si el usuario no existe, está inactivo o **ha bloqueado a quien lo mira**, la respuesta es la misma (`UserNotFoundError`), para no revelar el bloqueo. Si es quien mira el que ha bloqueado al otro, solo se devuelve lo básico (id, nombre y avatar), sin el número de amigos.
+8. **Buscar usuarios.** La búsqueda no distingue mayúsculas, busca el texto dentro del nombre de usuario y devuelve como mucho `SEARCH_RESULTS_LIMIT` resultados. No incluye a quien busca, a los usuarios inactivos ni a quienes han bloqueado a quien busca.
 
 ## Servicios
 
-Las reglas anteriores están implementadas en `backend/app/services/`. Los endpoints deben llamar a estas funciones y no escribir en las tablas directamente. Todas reciben la sesión `db` como primer argumento y todas las excepciones heredan de `SocialError` (`core/exceptions.py`).
+Las reglas anteriores están implementadas en `backend/app/services/`. Los endpoints deben llamar a estas funciones y no escribir en las tablas directamente. Todas reciben la sesión `db` como primer argumento. Las excepciones están en `core/exceptions.py`: las de relaciones entre usuarios heredan de `SocialError`, y las de cuenta y autenticación (por ejemplo `UsernameAlreadyUsedError`) de `AuthError`.
 
 Bloqueos (`blocks.py`):
 
 - `block_user(db, blocker_id, blocked_id)`: crea el bloqueo y borra la amistad o la solicitud pendiente entre ambos. Lanza `SelfBlockError`, `UserNotFoundError` y `AlreadyBlockedError`.
-- Desbloquear todavía no tiene servicio.
+- `unblock_user(db, blocker_id, blocked_id)`: borra el bloqueo. Lanza `NotBlockedError` si no existía.
+- `get_blocked_users(db, user_id)`: devuelve la lista de `User` que ha bloqueado `user_id`. Lanza `UserNotFoundError`.
 
 Amigos (`friends.py`):
 
@@ -131,7 +134,22 @@ Amigos (`friends.py`):
 - `get_friends(db, user_id)`: devuelve la lista de `User` que son amigos de `user_id`. Lanza `UserNotFoundError`.
 - `get_incoming_requests(db, user_id)` y `get_outgoing_requests(db, user_id)`: las solicitudes pendientes recibidas y enviadas. Lanzan `UserNotFoundError`.
 
-El código HTTP de cada excepción está en `core/error_codes.py` (`http_status_for`).
+Usuarios (`users.py`):
+
+- `search_users(db, requester_id, txt)`: devuelve la lista de `User` cuyo nombre contiene el texto, con las exclusiones de la regla 8.
+- `get_user_profile(db, viewer_id, target_id)`: devuelve un `UserProfileData` (el usuario, la relación y el número de amigos) y no un esquema, porque los servicios no importan esquemas: el endpoint construye el `UserProfile`. Lanza `UserNotFoundError`.
+- `update_profile(db, user_id, username, avatar_url)`: cambia el nombre y/o el avatar; un valor `None` significa "no tocar". Lanza `UserNotFoundError` y `UsernameAlreadyUsedError`.
+
+La relación entre quien mira y el dueño del perfil es el enum `Relationship` (`core/enums.py`), y el frontend la usa para decidir qué botón enseñar:
+
+- `SELF`: es el propio usuario.
+- `FRIENDS`: son amigos.
+- `REQUEST_SENT`: quien mira envió una solicitud que sigue pendiente.
+- `REQUEST_RECEIVED`: el otro envió una solicitud a quien mira, y sigue pendiente.
+- `BLOCKED`: quien mira ha bloqueado al otro.
+- `NONE`: no hay relación.
+
+El código HTTP de cada excepción está en `core/error_codes.py` (`http_status_for`). Los endpoints convierten la excepción en la respuesta HTTP con `http_error` (`backend/app/http_errors.py`), que usa esa tabla.
 
 Dos cosas que hay que tener en cuenta al usarlos:
 

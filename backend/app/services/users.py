@@ -1,11 +1,17 @@
-from sqlalchemy import select
+from dataclasses import dataclass
+
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
-from ..models import User
+from ..models import User, Block, Friendship
 from ..core.exceptions import EmailAlreadyUsedError, UsernameAlreadyUsedError, \
-    InvalidCredentialsError
+    InvalidCredentialsError, UserNotFoundError
 from ..core.security import hash_password, verify_password
+from ..core.constants import SEARCH_RESULTS_LIMIT, FRIENDSHIP_PENDING_TXT, \
+    FRIENDSHIP_ACCEPTED_TXT
+from ..core.enums import Relationship
+from .friends import get_pair
 
 
 def _is_email_used(db: Session, email: str) -> bool:
@@ -58,3 +64,97 @@ def authenticate_user(db: Session, email: str, pwd: str) -> User:
     if not user_found.is_active:
         raise InvalidCredentialsError
     return user_found
+
+
+def search_users(db: Session, requester_id: int, txt: str) -> list[User]:
+    stmt_user_ids_that_blocked_me = select(
+        Block.blocker_id).where(Block.blocked_id == requester_id
+        )
+
+    # 'not_in' accepts either a list or a statement.
+    stmt = select(User).where(
+        (User.username.icontains(txt, autoescape=True)) &
+        (User.id.not_in(stmt_user_ids_that_blocked_me)) &
+        (User.is_active) &
+        (User.id != requester_id)).limit(
+            SEARCH_RESULTS_LIMIT).order_by(
+            User.username)
+    found_users = db.execute(stmt).scalars().all()
+    return list(found_users)
+
+# User profile ---
+
+@dataclass
+class UserProfileData:
+    user: User
+    relationship: Relationship
+    friends_count: int | None = None
+
+
+def _get_relationship(db: Session,
+                      viewer_id: int,
+                      target_id: int) -> Relationship:
+    if viewer_id == target_id:
+        return Relationship.SELF
+    if db.get(Block, (viewer_id, target_id)) is not None:
+        return Relationship.BLOCKED
+    friendship = get_pair(db, viewer_id, target_id)
+    if friendship is None:
+        return Relationship.NONE
+    if friendship.status == FRIENDSHIP_ACCEPTED_TXT:
+        return Relationship.FRIENDS
+    if (friendship.status == FRIENDSHIP_PENDING_TXT and
+            friendship.requester_id == viewer_id):
+        return Relationship.REQUEST_SENT
+    return Relationship.REQUEST_RECEIVED
+
+
+def _count_friends(db: Session, user_id: int) -> int:
+    stmt = select(func.count()).select_from(Friendship).where(
+        (Friendship.status == FRIENDSHIP_ACCEPTED_TXT) &
+        ((Friendship.requester_id == user_id) |
+         (Friendship.addressee_id == user_id))
+    )
+    return db.execute(stmt).scalar_one()
+
+
+def get_user_profile(db: Session,
+                     viewer_id: int,
+                     target_id: int) -> UserProfileData:
+    
+    target = db.get(User, target_id)
+    if target is None or not target.is_active:
+        raise UserNotFoundError(f"Target user '{target_id}' "
+                                "could not be found.")
+    if db.get(Block, (target_id, viewer_id)) is not None:
+        raise UserNotFoundError(f"Target user '{target_id}' "
+                                "could not be found.")
+    relationship = _get_relationship(db, viewer_id, target_id)
+    if relationship is Relationship.BLOCKED:
+        return UserProfileData(target, relationship)
+    return UserProfileData(target, relationship,
+                           _count_friends(db, target_id))
+
+
+def update_profile(db: Session, user_id: int,
+                   username: str | None,
+                   avatar_url: str | None,
+                   ) -> User:
+    user = db.get(User, user_id)
+    if user is None:
+        raise UserNotFoundError("User not found.")
+    if username is not None and username != user.username:
+        if _is_username_used(db, username):
+            raise UsernameAlreadyUsedError(f"Name '{username}' "
+                                           "is already used.")
+        user.username = username
+    if avatar_url is not None:
+        user.avatar_url = avatar_url
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise UsernameAlreadyUsedError(f"New name "
+                                       "is already used.")
+    db.refresh(user)
+    return user

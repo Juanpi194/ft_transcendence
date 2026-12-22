@@ -38,6 +38,10 @@ class AlreadyBlockedError(SocialError):
     pass
 
 
+class NotBlockedError(SocialError):
+    pass
+
+
 class AuthError(Exception):
     pass
 

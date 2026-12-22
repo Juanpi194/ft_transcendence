@@ -1,7 +1,7 @@
 from .exceptions import AlreadyBlockedError, AlreadyFriendsError, \
     BlockedError, EmailAlreadyUsedError, ExpiredTokenError, \
     FriendRequestAlreadySentError, FriendRequestNotFoundError, \
-    InvalidCredentialsError, InvalidTokenError, NotFriendsError, \
+    InvalidCredentialsError, InvalidTokenError, NotBlockedError, NotFriendsError, \
     SelfBlockError, SelfFriendRequestError, UsernameAlreadyUsedError, \
     UserNotFoundError
 
@@ -15,6 +15,7 @@ ERR_CODES: dict[type[Exception], int] = {
     InvalidTokenError: 401,
     BlockedError: 403,
     FriendRequestNotFoundError: 404,
+    NotBlockedError: 404,
     NotFriendsError: 404,
     UserNotFoundError: 404,
     AlreadyBlockedError: 409,
