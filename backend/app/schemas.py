@@ -75,10 +75,8 @@ class UserProfile(BaseModel):
     id: int
     username: str
     avatar_url: str | None
-    is_private: bool
     relationship: Relationship
-    followers_count: int | None = None
-    following_count: int | None = None
+    friends_count: int | None = None
 
 
 class LoginRequest(BaseModel):

@@ -1,12 +1,12 @@
 import pytest
 from sqlalchemy.orm import Session
 
-from app.services.follows import follow_user
 from app.services.blocks import block_user, unblock_user, get_blocked_users
 from app.core.exceptions import SelfBlockError, UserNotFoundError, \
     AlreadyBlockedError, NotBlockedError
-from app.models import Follow, Block
-from tests.helpers import create_user
+from app.models import Friendship, Block
+from app.core.constants import FRIENDSHIP_PENDING_TXT
+from tests.helpers import create_user, create_friendship
 
 
 def test_block_user(db: Session) -> None:
@@ -41,48 +41,39 @@ def test_block_user_not_found_error(db: Session) -> None:
         block_user(db, user.id, unknown_user_id)
 
 
-def test_block_follower(db: Session) -> None:
+def test_block_removes_friendship(db: Session) -> None:
     user_1 = create_user(db, "user_1")
     user_2 = create_user(db, "user_2")
-    follow_user(db, user_2.id, user_1.id)
+    create_friendship(db, user_2, user_1)
     block_user(db, user_1.id, user_2.id)
-    follow = db.get(Follow, (user_2.id, user_1.id))
-    assert follow is None, \
-        "The follow was not removed."
+    assert db.get(Friendship, (user_2.id, user_1.id)) is None, \
+        "The friendship was not removed."
 
 
-def test_block_followed_follower(db: Session) -> None:
+def test_block_removes_pending_request(db: Session) -> None:
     user_1 = create_user(db, "user_1")
     user_2 = create_user(db, "user_2")
-    follow_user(db, user_1.id, user_2.id)
-    follow_user(db, user_2.id, user_1.id)
+    create_friendship(db, user_1, user_2, FRIENDSHIP_PENDING_TXT)
     block_user(db, user_1.id, user_2.id)
-    follow_1_2 = db.get(Follow, (user_1.id, user_2.id))
-    follow_2_1 = db.get(Follow, (user_2.id, user_1.id))
-    assert follow_1_2 is None, \
-        f"The follow from '{user_1.id}' should have been deleted."
-    assert follow_2_1 is None, \
-        f"The follow from '{user_2.id}' should have been deleted."
+    assert db.get(Friendship, (user_1.id, user_2.id)) is None, \
+        "The pending request was not removed."
 
 
-def test_block_only_removes_follows_between_both_users(db: Session) -> None:
+def test_block_only_removes_friendship_between_both_users(
+        db: Session) -> None:
     user_1 = create_user(db, "user1")
     user_2 = create_user(db, "user2")
     user_3 = create_user(db, "user3")
-    follow_user(db, user_1.id, user_2.id)
-    follow_user(db, user_1.id, user_3.id)
-    follow_user(db, user_2.id, user_1.id)
-    follow_user(db, user_2.id, user_3.id)
-    follow_user(db, user_3.id, user_1.id)
-    follow_user(db, user_3.id, user_2.id)
+    create_friendship(db, user_1, user_2)
+    create_friendship(db, user_1, user_3)
+    create_friendship(db, user_3, user_2)
     block_user(db, user_1.id, user_2.id)
-    for pair in [(user_1.id, user_2.id), (user_2.id, user_1.id)]:
-        assert db.get(Follow, pair) is None, \
-            f"The follow between '{pair[0]}' and '{pair[1]}' should not exist."
-    for pair in [(user_1.id, user_3.id), (user_3.id, user_1.id),
-                 (user_2.id, user_3.id), (user_3.id, user_2.id)]:
-        assert db.get(Follow, pair) is not None, \
-            f"The follow between '{pair[0]}' and '{pair[1]}' should exist."
+    assert db.get(Friendship, (user_1.id, user_2.id)) is None, \
+        "The friendship between the blocked users should not exist."
+    for pair in [(user_1.id, user_3.id), (user_3.id, user_2.id)]:
+        assert db.get(Friendship, pair) is not None, \
+            f"The friendship between '{pair[0]}' and '{pair[1]}' " \
+            "should exist."
 
 
 def test_already_blocked_error(db: Session) -> None:

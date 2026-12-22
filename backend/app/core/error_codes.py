@@ -1,27 +1,30 @@
-from .exceptions import AccountAlreadyPrivateError, AccountAlreadyPublicError, \
-    AlreadyBlockedError, AlreadyFollowingError, AuthError, \
+from .exceptions import AlreadyBlockedError, AlreadyFriendsError, \
     BlockedError, EmailAlreadyUsedError, ExpiredTokenError, \
-    FollowAlreadyAcceptedError, FollowRequestNotFoundError, \
-    InvalidCredentialsError, InvalidTokenError, NotFollowingError, NotBlockedError, \
-    SelfBlockError, SelfFollowError, SocialError, TokenError, UsernameAlreadyUsedError, \
+    FriendRequestAlreadySentError, FriendRequestNotFoundError, \
+    InvalidCredentialsError, InvalidTokenError, NotBlockedError, NotFriendsError, \
+    SelfBlockError, SelfFriendRequestError, UsernameAlreadyUsedError, \
     UserNotFoundError
 
+DEFAULT_ERR_CODE = 400
+
 ERR_CODES: dict[type[Exception], int] = {
-    SelfFollowError: 400,
+    SelfFriendRequestError: 400,
     SelfBlockError: 400,
     ExpiredTokenError: 401,
     InvalidCredentialsError: 401,
     InvalidTokenError: 401,
     BlockedError: 403,
-    FollowRequestNotFoundError: 404,
-    NotFollowingError: 404,
+    FriendRequestNotFoundError: 404,
     NotBlockedError: 404,
+    NotFriendsError: 404,
     UserNotFoundError: 404,
-    AccountAlreadyPublicError: 409,
-    AccountAlreadyPrivateError: 409,
     AlreadyBlockedError: 409,
-    AlreadyFollowingError: 409,
+    AlreadyFriendsError: 409,
     EmailAlreadyUsedError: 409,
-    FollowAlreadyAcceptedError: 409,
+    FriendRequestAlreadySentError: 409,
     UsernameAlreadyUsedError: 409
 }
+
+
+def http_status_for(error: Exception) -> int:
+    return ERR_CODES.get(type(error), DEFAULT_ERR_CODE)

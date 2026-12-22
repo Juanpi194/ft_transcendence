@@ -3,7 +3,8 @@ from enum import Enum
 
 class Relationship(str, Enum):
     SELF = "self"
-    FOLLOWING = "following"
-    PENDING = "pending"
+    FRIENDS = "friends"
+    REQUEST_SENT = "request_sent"
+    REQUEST_RECEIVED = "request_received"
     BLOCKED = "blocked"
     NONE = "none"
