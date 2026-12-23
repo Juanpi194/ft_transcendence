@@ -13,8 +13,8 @@ def _ensure_user_exists(db: Session, user_id: int) -> None:
         raise UserNotFoundError(f"User '{user_id}' does not exist.")
 
 
-def _get_pair(db: Session, user_a_id: int,
-              user_b_id: int) -> Friendship | None:
+def get_pair(db: Session, user_a_id: int,
+             user_b_id: int) -> Friendship | None:
     """
     Returns the row between both users, whatever its direction.
     """
@@ -40,7 +40,7 @@ def send_friend_request(db: Session, requester_id: int,
         raise BlockedError(f"User '{addressee_id}' blocked "
                            f"'{requester_id}'.")
 
-    friendship = _get_pair(db, requester_id, addressee_id)
+    friendship = get_pair(db, requester_id, addressee_id)
     if friendship is not None:
         if friendship.status == FRIENDSHIP_ACCEPTED_TXT:
             raise AlreadyFriendsError(f"Users '{requester_id}' and "
@@ -109,7 +109,7 @@ def cancel_friend_request(db: Session, user_id: int,
 
 
 def remove_friend(db: Session, user_id: int, friend_id: int) -> None:
-    friendship = _get_pair(db, user_id, friend_id)
+    friendship = get_pair(db, user_id, friend_id)
     if friendship is None or friendship.status != FRIENDSHIP_ACCEPTED_TXT:
         raise NotFriendsError(f"Users '{user_id}' and '{friend_id}' "
                               "are not friends.")

@@ -60,7 +60,7 @@ print(game.white_to_move, game.result())   # False None
 
 ## Cómo lo usará el servicio de partidas
 
-Ver la regla 7 de `docs/database.md`: cargar los movimientos de `match_moves`, `Game.from_moves(...)`, comprobar que el usuario es quien tiene el turno (asiento 0 = blancas, 1 = negras), `game.play(move)` y, si no lanza error, guardar el movimiento. Si `game.result()` deja de ser `None`, cerrar la partida en el mismo commit.
+Ver la regla 9 de `docs/database.md`: cargar los movimientos de `match_moves`, `Game.from_moves(...)`, comprobar que el usuario es quien tiene el turno (asiento 0 = blancas, 1 = negras), `game.play(move)` y, si no lanza error, guardar el movimiento. Si `game.result()` deja de ser `None`, cerrar la partida en el mismo commit.
 
 `Game` no sabe quién es cada jugador: eso está en `match_players`.
 

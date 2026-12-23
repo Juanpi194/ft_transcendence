@@ -3,8 +3,9 @@ from .exceptions import AlreadyBlockedError, AlreadyFriendsError, \
     ExpiredTokenError, FriendRequestAlreadySentError, \
     FriendRequestNotFoundError, InvalidCredentialsError, InvalidTokenError, \
     MatchNotFoundError, MatchNotInProgressError, MatchNotJoinableError, \
-    NotFriendsError, NotInMatchError, NotYourTurnError, SelfBlockError, \
-    SelfFriendRequestError, UsernameAlreadyUsedError, UserNotFoundError
+    NotBlockedError, NotFriendsError, NotInMatchError, NotYourTurnError, \
+    SelfBlockError, SelfFriendRequestError, UsernameAlreadyUsedError, \
+    UserNotFoundError
 
 DEFAULT_ERR_CODE = 400
 
@@ -18,6 +19,7 @@ ERR_CODES: dict[type[Exception], int] = {
     NotInMatchError: 403,
     FriendRequestNotFoundError: 404,
     MatchNotFoundError: 404,
+    NotBlockedError: 404,
     NotFriendsError: 404,
     UserNotFoundError: 404,
     AlreadyBlockedError: 409,

@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..models import User
 from ..dependencies import get_current_user
 from ..core.exceptions import SocialError
-from ..core.error_codes import http_status_for
+from ..http_errors import http_error
 from ..services.friends import send_friend_request, accept_friend_request, \
     reject_friend_request, cancel_friend_request, remove_friend, \
     get_friends, get_incoming_requests, get_outgoing_requests
@@ -16,17 +16,13 @@ PREFIX_ROUTE = "/friends"
 router = APIRouter(prefix=PREFIX_ROUTE, tags=["friends"])
 
 
-def _http_error(e: SocialError) -> HTTPException:
-    return HTTPException(status_code=http_status_for(e), detail=str(e))
-
-
 @router.get("", status_code=200, response_model=list[UserSummary])
 def list_friends(user: User = Depends(get_current_user),
                  db: Session = Depends(get_db)) -> list[User]:
     try:
         return get_friends(db, user.id)
     except SocialError as e:
-        raise _http_error(e)
+        raise http_error(e)
 
 
 @router.delete("/{friend_id}", status_code=204)
@@ -36,7 +32,7 @@ def unfriend(friend_id: int,
     try:
         remove_friend(db, user.id, friend_id)
     except SocialError as e:
-        raise _http_error(e)
+        raise http_error(e)
 
 
 @router.get("/requests/incoming", status_code=200,
@@ -46,7 +42,7 @@ def list_incoming_requests(user: User = Depends(get_current_user),
     try:
         return get_incoming_requests(db, user.id)
     except SocialError as e:
-        raise _http_error(e)
+        raise http_error(e)
 
 
 @router.get("/requests/outgoing", status_code=200,
@@ -56,7 +52,7 @@ def list_outgoing_requests(user: User = Depends(get_current_user),
     try:
         return get_outgoing_requests(db, user.id)
     except SocialError as e:
-        raise _http_error(e)
+        raise http_error(e)
 
 
 @router.post("/requests/{addressee_id}", status_code=200)
@@ -66,7 +62,7 @@ def send_request(addressee_id: int,
     try:
         friendship = send_friend_request(db, user.id, addressee_id)
     except SocialError as e:
-        raise _http_error(e)
+        raise http_error(e)
     return {"status": friendship.status}
 
 
@@ -77,7 +73,7 @@ def cancel_request(addressee_id: int,
     try:
         cancel_friend_request(db, user.id, addressee_id)
     except SocialError as e:
-        raise _http_error(e)
+        raise http_error(e)
 
 
 @router.post("/requests/{requester_id}/accept", status_code=200)
@@ -87,7 +83,7 @@ def accept_request(requester_id: int,
     try:
         friendship = accept_friend_request(db, user.id, requester_id)
     except SocialError as e:
-        raise _http_error(e)
+        raise http_error(e)
     return {"status": friendship.status}
 
 
@@ -98,4 +94,4 @@ def reject_request(requester_id: int,
     try:
         reject_friend_request(db, user.id, requester_id)
     except SocialError as e:
-        raise _http_error(e)
+        raise http_error(e)
